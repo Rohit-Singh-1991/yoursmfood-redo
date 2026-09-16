@@ -18,7 +18,8 @@ let firestore: Firestore | undefined;
 
 export function getDb(): Firestore {
   if (!app) {
-    app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    const existing = getApps();
+    app = existing.length > 0 ? existing[0]! : initializeApp(firebaseConfig);
   }
   if (!firestore) {
     firestore = getFirestore(app);
