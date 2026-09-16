@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Yoursmfood</title>
+  <link rel="stylesheet" href="admin.css">
+  
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+</head>
+<body>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">Action successful!</div>
+
+  <!-- LOGIN SECTION -->
+  <div id="loginSection" class="login-container">
+    <div class="login-box">
+      <img src="logo.jpg" alt="Logo" class="admin-logo">
+      <h2>Admin Login</h2>
+      <p>Yoursmfood</p>
+      <form id="loginForm">
+        <input type="email" id="loginEmail" placeholder="Admin Email" required value="youmrsfood@gmail.com">
+        <input type="password" id="loginPassword" placeholder="Password" required>
+        <button type="submit" class="btn-primary" id="loginBtn">Login</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- DASHBOARD SECTION (Hidden by default) -->
+  <div id="dashboardSection" class="dashboard-container" style="display: none;">
+    
+    <aside class="sidebar">
+      <img src="logo.jpg" alt="Logo" class="sidebar-logo">
+      <h3>Admin Panel</h3>
+      <nav>
+        <a href="#" class="active" onclick="showTab('products')">📦 Manage Products</a>
+        <a href="#" onclick="showTab('add')">➕ Add New Item</a>
+        <a href="#" onclick="showTab('offers')">🏷️ Manage Offers</a>
+        <a href="#" onclick="showTab('orders')">📋 Live Orders</a>
+        <a href="#" onclick="showTab('categories')">📁 Category Images</a>
+      </nav>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </aside>
+
+    <main class="main-content">
+      <header>
+        <h2>Dashboard</h2>
+        <div class="header-user" id="userEmailDisplay">admin@example.com</div>
+      </header>
+
+      <!-- Manage Products Tab -->
+      <div id="tab-products" class="tab-content active">
+        <div class="card">
+          <div class="card-header" style="flex-wrap: wrap; gap: 15px;">
+            <h3>Menu Items</h3>
+            <div style="display: flex; gap: 10px; align-items: center; width: 100%; max-width: 400px;">
+              <input type="text" id="adminSearchInput" oninput="filterAdminProducts()" placeholder="🔍 Search by Name, Category or ID..." style="flex: 1; padding: 10px 15px; border-radius: 8px; border: 1px solid var(--gray-light); background: var(--black); color: var(--white); font-size: 0.9rem; outline: none;">
+            </div>
+            <div>
+              <button class="btn-secondary" onclick="importDefaultProducts()" style="margin-right:10px;">📥 Import 99 Old Products</button>
+              <button class="btn-primary" onclick="showTab('add')">+ Add Product</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table id="productsTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Image</th>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th>Price (₹)</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="productsTableBody">
+                <!-- Products will load here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      
+      <!-- Manage Offers Tab -->
+      <div id="tab-offers" class="tab-content">
+        <div class="card">
+          <div class="card-header">
+            <h3>Live Offers / Banners</h3>
+            <button class="btn-primary" onclick="document.getElementById('offerFormContainer').style.display='block'">+ Add Offer</button>
+          </div>
+          
+          <div id="offerFormContainer" style="display:none; margin-bottom:30px; background:var(--black); padding:20px; border-radius:8px; border:1px solid var(--gray-light);">
+            <h4>Add / Edit Offer</h4>
+            <form id="offerForm">
+              <input type="hidden" id="oId">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Title (e.g. First Order)</label>
+                  <input type="text" id="oTitle" required>
+                </div>
+                <div class="form-group">
+                  <label>Discount Text (e.g. 20% OFF)</label>
+                  <input type="text" id="oDiscount" required>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Badge Text (e.g. 🔥 Hot Deal)</label>
+                  <input type="text" id="oBadge" required>
+                </div>
+                <div class="form-group">
+                  <label>Emoji (e.g. 🎉)</label>
+                  <input type="text" id="oEmoji" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Description</label>
+                <textarea id="oDesc" rows="2" required></textarea>
+              </div>
+              <div class="form-group">
+                <label>Background Color</label>
+                <select id="oBgColor">
+                  <option value="gold-bg">Gold</option>
+                  <option value="red-bg">Red</option>
+                  <option value="dark-bg">Dark</option>
+                </select>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="btn-secondary" onclick="document.getElementById('offerFormContainer').style.display='none'">Cancel</button>
+                <button type="submit" class="btn-primary" id="saveOfferBtn">Save Offer</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="table-responsive">
+            <table id="offersTable">
+              <thead>
+                <tr>
+                  <th>Badge</th>
+                  <th>Title</th>
+                  <th>Color</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="offersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Orders Tab -->
+      <div id="tab-orders" class="tab-content">
+        <div class="card">
+          <div class="card-header">
+            <h3>Live Orders</h3>
+            <button class="btn-primary" onclick="loadOrders()">🔄 Refresh Orders</button>
+          </div>
+          
+          <div class="table-responsive">
+            <table id="ordersTable">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer Info</th>
+                  <th>Order Items & Design</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody">
+                <!-- Orders will load here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Images Tab -->
+      <div id="tab-categories" class="tab-content">
+        <div class="card" style="margin-bottom: 30px; border: 1px solid rgba(212,175,55,0.25);">
+          <h3>➕ Add New Category</h3>
+          <form id="categoryForm" style="margin-top: 15px;">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Category Name *</label>
+                <input type="text" id="catFormName" placeholder="e.g. Chinese, Momos" required style="background:var(--black);color:var(--white);">
+              </div>
+              <div class="form-group" style="max-width: 150px;">
+                <label>Emoji Icon *</label>
+                <input type="text" id="catFormEmoji" placeholder="e.g. 🥟" required style="background:var(--black);color:var(--white);text-align:center;">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Category Image (Optional)</label>
+              <input type="file" id="catFormImage" accept="image/png, image/jpeg, image/webp" style="background:transparent;color:var(--white);">
+            </div>
+            <button type="submit" class="btn-primary" id="saveCatBtn" style="width: auto; padding: 12px 24px; font-weight: bold;">Add Category</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Manage Category Images & Fallbacks</h3>
+          </div>
+          <div class="table-responsive">
+            <table id="categoriesTable">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Current Display Image</th>
+                  <th>Source</th>
+                  <th>Upload Custom Image</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="categoriesTableBody">
+                <!-- Categories will load here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add/Edit Product Tab -->
+      <div id="tab-add" class="tab-content">
+        <div class="card">
+          <h3 id="formTitle">Add New Product</h3>
+          <form id="productForm">
+            <input type="hidden" id="editProductId">
+            <input type="hidden" id="existingImageUrl">
+            
+            <div class="form-group">
+              <label>Product Name *</label>
+              <input type="text" id="pName" placeholder="e.g. Butterscotch Cake 1Kg" required>
+            </div>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label>Price (₹) *</label>
+                <input type="number" id="pPrice" placeholder="e.g. 499" required>
+              </div>
+              <div class="form-group">
+                <label>Category *</label>
+                <select id="pCategory" required>
+                  <option value="cake">Cake</option>
+                  <option value="pizza">Pizza</option>
+                  <option value="fastfood">Fast Food</option>
+                  <option value="hotelfood">Hotel Food</option>
+                  <option value="sweet">Sweet</option>
+                  <option value="drinks">Shake</option>
+                  <option value="accessories">Birthday Accessories</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Description</label>
+              <textarea id="pDesc" rows="3" placeholder="Short description of the food item..."></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Badge (Optional)</label>
+                <input type="text" id="pBadge" placeholder="e.g. Bestseller, 20% OFF">
+              </div>
+              <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 30px;">
+                <input type="checkbox" id="pIsNew" style="width: 20px; height: 20px;">
+                <label for="pIsNew" style="margin: 0; font-weight: normal;">Mark as "New ✨"</label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Product Image OR Emoji (Required for new products)</label>
+              <div style="display: flex; gap: 10px; align-items: center;">
+                <input type="file" id="pImage" accept="image/png, image/jpeg, image/webp" style="flex:1;">
+                <span style="color:var(--gray); font-size:0.8rem;">OR</span>
+                <input type="text" id="pEmoji" placeholder="Emoji (e.g. 🍔)" style="width: 120px;">
+              </div>
+              <div id="imagePreviewContainer" style="margin-top: 10px; display: none;">
+                <p style="font-size: 0.8rem; color: var(--gray);">Current Image:</p>
+                <img id="imagePreview" src="" style="height: 100px; border-radius: 8px; object-fit: cover;">
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn-secondary" onclick="resetForm(); showTab('products')">Cancel</button>
+              <button type="submit" class="btn-primary" id="saveBtn">Save Product</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

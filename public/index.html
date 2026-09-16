@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yoursmfood – Premium Food, Delivered with Love</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #D4AF37;
+    --gold-light: #F0D060;
+    --gold-dark: #A8860A;
+    --black: #0A0A0A;
+    --black2: #111111;
+    --black3: #1A1A1A;
+    --black4: #222222;
+    --white: #FFFFFF;
+    --white-soft: #F5F5F0;
+    --gray: #888888;
+    --gray2: #555555;
+    --red: #E53935;
+    --green: #25D366;
+    --shadow-gold: 0 0 30px rgba(212,175,55,0.3);
+    --font-display: 'Playfair Display', serif;
+    --font-body: 'Poppins', sans-serif;
+    --font-accent: 'Montserrat', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    cursor: default;
+  }
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--black2); }
+  ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+
+  /* ===== LOADER ===== */
+  #loader {
+    position: fixed; inset: 0; background: var(--black); z-index: 9999;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity 0.6s ease;
+  }
+  #loader.hide { opacity: 0; pointer-events: none; }
+  .loader-logo { font-family: var(--font-display); font-size: 2.5rem; color: var(--gold); font-weight: 900; letter-spacing: 2px; margin-bottom: 8px; }
+  .loader-sub { font-size: 0.75rem; color: var(--gray); letter-spacing: 4px; text-transform: uppercase; margin-bottom: 40px; }
+  .loader-bar { width: 200px; height: 2px; background: var(--black3); border-radius: 2px; overflow: hidden; }
+  .loader-fill { height: 100%; background: linear-gradient(90deg, var(--gold-dark), var(--gold-light)); border-radius: 2px; animation: loadFill 1.8s ease forwards; }
+  @keyframes loadFill { from { width: 0; } to { width: 100%; } }
+
+  /* ===== HEADER ===== */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: rgba(10,10,10,0.95); backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(212,175,55,0.15);
+    transition: all 0.3s ease;
+  }
+  header.scrolled { box-shadow: 0 4px 30px rgba(0,0,0,0.5); }
+  .header-inner {
+    max-width: 1300px; margin: 0 auto; padding: 0 20px;
+    display: flex; align-items: center; justify-content: space-between; height: 70px;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .logo-icon {
+    width: 44px; height: 44px; background: linear-gradient(135deg, var(--gold-dark), var(--gold-light));
+    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; box-shadow: var(--shadow-gold);
+  }
+  .logo-text { font-family: var(--font-display); font-size: 1.3rem; font-weight: 900; color: var(--gold); line-height: 1.1; }
+  .logo-text span { display: block; font-size: 0.6rem; color: var(--gray); letter-spacing: 3px; text-transform: uppercase; font-family: var(--font-body); font-weight: 400; }
+  nav { display: flex; gap: 8px; }
+  nav a {
+    color: var(--white); text-decoration: none; font-size: 0.85rem; font-weight: 500;
+    padding: 8px 14px; border-radius: 8px; transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  nav a:hover { color: var(--gold); background: rgba(212,175,55,0.08); }
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+  .btn-cart {
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    color: var(--black); border: none; padding: 10px 20px; border-radius: 10px;
+    font-family: var(--font-body); font-weight: 700; font-size: 0.85rem; cursor: pointer;
+    display: flex; align-items: center; gap: 8px; transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(212,175,55,0.3);
+  }
+  .btn-cart:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(212,175,55,0.4); }
+  .cart-count {
+    background: var(--red); color: #fff; border-radius: 50%; width: 20px; height: 20px;
+    font-size: 0.7rem; display: flex; align-items: center; justify-content: center; font-weight: 700;
+  }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 5px; }
+  .hamburger span { width: 24px; height: 2px; background: var(--gold); border-radius: 2px; transition: all 0.3s; }
+
+  /* Search Bar */
+  .search-bar-wrap {
+    background: var(--black2); border-bottom: 1px solid rgba(212,175,55,0.1);
+    padding: 10px 20px; display: flex; justify-content: center;
+  }
+  .search-bar {
+    max-width: 600px; width: 100%; display: flex; align-items: center; gap: 10px;
+    background: var(--black3); border: 1px solid rgba(212,175,55,0.2); border-radius: 50px;
+    padding: 8px 16px; transition: all 0.3s;
+  }
+  .search-bar:focus-within { border-color: var(--gold); box-shadow: 0 0 20px rgba(212,175,55,0.15); }
+  .search-bar input {
+    flex: 1; background: none; border: none; outline: none; color: var(--white);
+    font-family: var(--font-body); font-size: 0.9rem;
+  }
+  .search-bar input::placeholder { color: var(--gray); }
+  .search-icon { color: var(--gold); font-size: 1rem; }
+
+  /* ===== HERO ===== */
+  .hero {
+    display: flex; align-items: center;
+    padding: 60px 20px; position: relative; overflow: hidden;
+    background: radial-gradient(ellipse 80% 60% at 70% 50%, rgba(212,175,55,0.08) 0%, transparent 60%);
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><circle cx="30" cy="30" r="1" fill="%23D4AF3715"/></svg>') repeat;
+    opacity: 0.5;
+  }
+  .hero-inner { max-width: 1300px; margin: 0 auto; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; position: relative; z-index: 1; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(212,175,55,0.1); border: 1px solid rgba(212,175,55,0.3);
+    padding: 8px 16px; border-radius: 50px; font-size: 0.78rem; color: var(--gold);
+    letter-spacing: 2px; text-transform: uppercase; margin-bottom: 24px;
+    animation: fadeInUp 0.8s ease both;
+  }
+  .hero-badge::before { content: '★'; }
+  .hero h1 {
+    font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 900; line-height: 1.1; margin-bottom: 20px;
+    animation: fadeInUp 0.8s 0.1s ease both;
+  }
+  .hero h1 .gold { color: var(--gold); }
+  .hero p {
+    color: var(--gray); font-size: 1rem; line-height: 1.7; max-width: 480px; margin-bottom: 36px;
+    animation: fadeInUp 0.8s 0.2s ease both;
+  }
+  .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; animation: fadeInUp 0.8s 0.3s ease both; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold-light));
+    color: var(--black); border: none; padding: 15px 32px; border-radius: 12px;
+    font-family: var(--font-body); font-weight: 700; font-size: 0.95rem; cursor: pointer;
+    transition: all 0.3s; box-shadow: 0 8px 25px rgba(212,175,55,0.35); text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 14px 35px rgba(212,175,55,0.45); }
+  .btn-secondary {
+    background: transparent; color: var(--gold); border: 1.5px solid var(--gold);
+    padding: 14px 28px; border-radius: 12px; font-family: var(--font-body); font-weight: 600;
+    font-size: 0.95rem; cursor: pointer; transition: all 0.3s; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-secondary:hover { background: rgba(212,175,55,0.1); transform: translateY(-2px); }
+  .hero-stats { display: flex; gap: 32px; margin-top: 44px; animation: fadeInUp 0.8s 0.4s ease both; }
+  .stat { text-align: left; }
+  .stat-num { font-family: var(--font-display); font-size: 2rem; font-weight: 900; color: var(--gold); line-height: 1; }
+  .stat-label { font-size: 0.75rem; color: var(--gray); letter-spacing: 1px; margin-top: 4px; }
+  .hero-visual { position: relative; display: flex; align-items: center; justify-content: center; animation: fadeInRight 0.9s 0.2s ease both; }
+  .hero-circle {
+    width: 420px; height: 420px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(212,175,55,0.12) 0%, rgba(212,175,55,0.04) 50%, transparent 70%);
+    border: 1px solid rgba(212,175,55,0.15); display: flex; align-items: center; justify-content: center;
+    position: relative; animation: rotateSlow 20s linear infinite;
+  }
+  .hero-circle::before {
+    content: ''; position: absolute; inset: 20px; border-radius: 50%;
+    border: 1px dashed rgba(212,175,55,0.2); animation: rotateSlow 15s linear infinite reverse;
+  }
+  .hero-food-emoji { font-size: 8rem; filter: drop-shadow(0 20px 40px rgba(212,175,55,0.3)); animation: float 3s ease-in-out infinite; }
+  .food-badge-float {
+    position: absolute; background: var(--black2); border: 1px solid rgba(212,175,55,0.3);
+    border-radius: 14px; padding: 10px 16px; display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  }
+  .food-badge-float.b1 { top: 20px; right: -20px; animation: floatBadge 3s 0s ease-in-out infinite; }
+  .food-badge-float.b2 { bottom: 60px; left: -30px; animation: floatBadge 3s 1s ease-in-out infinite; }
+  .food-badge-float.b3 { top: 50%; right: -50px; animation: floatBadge 3s 2s ease-in-out infinite; }
+  .fbadge-icon { font-size: 1.8rem; }
+  .fbadge-text { font-size: 0.75rem; }
+  .fbadge-text strong { display: block; color: var(--gold); font-weight: 700; }
+  .fbadge-text span { color: var(--gray); }
+
+  /* ===== OFFER BANNERS ===== */
+  .offers { padding: 5px 0 10px; max-width: 1300px; margin: 0 auto; overflow: hidden; }
+  .offers-grid { 
+    display: flex; overflow-x: auto; gap: 15px; padding: 0 20px 5px;
+    scrollbar-width: none; -ms-overflow-style: none; scroll-snap-type: x mandatory;
+  }
+  .offers-grid::-webkit-scrollbar { display: none; }
+  .offer-card {
+    border-radius: 16px; padding: 15px 20px; position: relative; overflow: hidden;
+    cursor: pointer; transition: transform 0.3s;
+    width: 85vw; flex: 0 0 85vw; scroll-snap-align: center;
+  }
+  @media (min-width: 768px) {
+    .offer-card { width: 350px; flex: 0 0 350px; }
+  }
+  .offer-card:hover { transform: translateY(-4px); }
+  .offer-card.gold-bg { background: linear-gradient(135deg, #1A1400, #2D2200); border: 1px solid rgba(212,175,55,0.3); }
+  .offer-card.red-bg { background: linear-gradient(135deg, #1A0000, #2D0A0A); border: 1px solid rgba(229,57,53,0.3); }
+  .offer-card.dark-bg { background: linear-gradient(135deg, #0D1A0D, #0A1F1A); border: 1px solid rgba(37,211,102,0.2); }
+  .offer-badge {
+    display: inline-block; padding: 4px 10px; border-radius: 50px;
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px;
+  }
+  .offer-badge.gold { background: var(--gold); color: var(--black); }
+  .offer-badge.red { background: var(--red); color: #fff; }
+  .offer-badge.green { background: var(--green); color: #fff; }
+  .offer-card h3 { font-family: var(--font-display); font-size: 1.15rem; color: var(--white); margin-bottom: 4px; position:relative; z-index:2; }
+  .offer-card p { font-size: 0.75rem; color: var(--gray); line-height: 1.3; max-width: 70%; position:relative; z-index:2; margin: 0; }
+  .offer-emoji { position: absolute; right: 10px; bottom: 0; font-size: 4rem; opacity: 0.9; z-index:1; }
+  .offer-discount { font-family: var(--font-display); font-size: 1.8rem; font-weight: 900; color: var(--gold); display: block; line-height: 1.1; margin-bottom: 4px; }
+
+  /* ===== SECTIONS COMMON ===== */
+  section { padding: 80px 20px; }
+  .section-inner { max-width: 1300px; margin: 0 auto; }
+  .section-header { text-align: center; margin-bottom: 50px; }
+  .section-tag { font-size: 0.72rem; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); font-weight: 600; margin-bottom: 12px; display: block; }
+  .section-title { font-family: var(--font-display); font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 900; color: var(--white); }
+  .section-title .gold { color: var(--gold); }
+  .section-subtitle { color: var(--gray); font-size: 0.95rem; max-width: 500px; margin: 14px auto 0; line-height: 1.7; }
+  .gold-divider { width: 60px; height: 3px; background: linear-gradient(90deg, var(--gold-dark), var(--gold-light)); border-radius: 2px; margin: 16px auto 0; }
+
+  /* ===== CATEGORIES ===== */
+  .categories-bg { padding: 20px 10px 0px; background: var(--black2); }
+  .categories-grid { 
+    display: flex; overflow-x: auto; gap: 12px; padding-bottom: 5px; 
+    scrollbar-width: none; -ms-overflow-style: none;
+  }
+  .categories-grid::-webkit-scrollbar { display: none; }
+  .cat-card {
+    background: var(--black3); border: 1px solid rgba(212,175,55,0.1);
+    border-radius: 50%; width: 75px; height: 75px; flex-shrink: 0;
+    padding: 8px; text-align: center; cursor: pointer; transition: all 0.3s;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .cat-card:hover { border-color: var(--gold); background: linear-gradient(135deg, rgba(212,175,55,0.2), rgba(212,175,55,0.05)); transform: scale(1.05); }
+  .cat-card.active { background: linear-gradient(135deg, var(--gold), #b8860b); border-color: var(--gold); transform: scale(1.05); box-shadow: 0 5px 15px rgba(212,175,55,0.3); }
+  .cat-emoji { font-size: 1.6rem; margin-bottom: 2px; transition: transform 0.3s; }
+  .cat-card:hover .cat-emoji { transform: scale(1.1) rotate(5deg); }
+  .cat-name { font-weight: 700; font-size: 0.65rem; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; margin: 0; }
+  .cat-card.active .cat-name { color: var(--black); }
+  .cat-count { display: none; }
+
+  /* ===== MENU / PRODUCTS ===== */
+  .menu-filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 30px; justify-content: center; }
+  .filter-btn {
+    background: var(--black3); border: 1px solid rgba(212,175,55,0.15);
+    color: var(--gray); padding: 8px 18px; border-radius: 50px; font-size: 0.82rem;
+    cursor: pointer; transition: all 0.2s; font-family: var(--font-body);
+  }
+  .filter-btn:hover, .filter-btn.active { background: var(--gold); color: var(--black); border-color: var(--gold); font-weight: 600; }
+  .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .product-card {
+    background: var(--black3); border: 1px solid rgba(212,175,55,0.08);
+    border-radius: 12px; overflow: hidden; transition: all 0.3s; cursor: pointer;
+    position: relative; padding-bottom: 8px;
+  }
+  .product-card:hover { border-color: rgba(212,175,55,0.3); transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  .product-img {
+    width: 100%; height: 140px; display: flex; align-items: center;
+    justify-content: center; background: rgba(0,0,0,0.2);
+    position: relative; overflow: hidden; border-radius: 12px 12px 0 0;
+  }
+  .product-img-inner { font-size: 4rem; filter: drop-shadow(0 8px 15px rgba(0,0,0,0.4)); transition: transform 0.3s; }
+  .product-card:hover .product-img-inner { transform: scale(1.1); }
+  .product-badge {
+    position: absolute; top: 10px; left: 10px;
+    background: var(--red); color: #fff; font-size: 0.6rem; font-weight: 700;
+    padding: 3px 8px; border-radius: 50px;
+  }
+  .product-badge.new { background: var(--gold); color: var(--black); }
+  .product-fav {
+    position: absolute; top: 10px; right: 10px; width: 30px; height: 30px;
+    background: rgba(0,0,0,0.4); border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 0.9rem; transition: all 0.2s; cursor: pointer; color: rgba(255,255,255,0.8);
+  }
+  .product-fav:hover, .product-fav.active { background: rgba(229,57,53,0.3); color: #ff5252; }
+  .product-info { padding: 10px 12px 4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .product-name { font-weight: 600; font-size: 0.85rem; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; margin: 0; }
+  .product-price { font-family: var(--font-body); font-size: 0.9rem; font-weight: 700; color: var(--white); }
+  .product-price .og { display: none; }
+
+  /* ===== REVIEWS ===== */
+  .reviews-bg { background: var(--black2); }
+  .reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .review-card {
+    background: var(--black3); border: 1px solid rgba(212,175,55,0.1);
+    border-radius: 18px; padding: 28px; transition: all 0.3s;
+  }
+  .review-card:hover { border-color: rgba(212,175,55,0.3); transform: translateY(-3px); }
+  .review-stars { font-size: 1.1rem; margin-bottom: 14px; letter-spacing: 2px; }
+  .review-text { color: var(--gray); font-size: 0.88rem; line-height: 1.7; margin-bottom: 20px; font-style: italic; }
+  .review-author { display: flex; align-items: center; gap: 12px; }
+  .review-avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--gold-dark), var(--gold-light)); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; color: var(--black); }
+  .review-name { font-weight: 600; font-size: 0.9rem; color: var(--white); }
+  .review-loc { font-size: 0.75rem; color: var(--gray); }
+
+  /* ===== ABOUT ===== */
+  .about-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  .about-visual { position: relative; }
+  .about-box {
+    background: var(--black2); border: 1px solid rgba(212,175,55,0.2); border-radius: 24px;
+    padding: 40px; text-align: center; position: relative; overflow: hidden;
+  }
+  .about-box::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(212,175,55,0.08), transparent 60%);
+  }
+  .about-emoji { font-size: 6rem; display: block; margin-bottom: 16px; }
+  .about-brand { font-family: var(--font-display); font-size: 1.8rem; color: var(--gold); font-weight: 900; }
+  .about-tagline { font-size: 0.8rem; color: var(--gray); letter-spacing: 2px; margin-top: 4px; }
+  .about-float {
+    position: absolute; background: var(--black3); border: 1px solid rgba(212,175,55,0.25);
+    border-radius: 14px; padding: 14px 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+  .about-float.f1 { top: -20px; right: -20px; }
+  .about-float.f2 { bottom: -20px; left: -20px; }
+  .about-float-label { font-size: 0.7rem; color: var(--gray); }
+  .about-float-val { font-size: 1.2rem; font-weight: 800; color: var(--gold); }
+  .about-content h2 { font-family: var(--font-display); font-size: 2.4rem; color: var(--white); font-weight: 900; margin-bottom: 20px; line-height: 1.2; }
+  .about-content p { color: var(--gray); line-height: 1.8; margin-bottom: 16px; }
+  .about-list { list-style: none; margin: 24px 0; }
+  .about-list li { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; color: var(--gray); font-size: 0.9rem; }
+  .about-list li::before { content: '✦'; color: var(--gold); flex-shrink: 0; margin-top: 2px; }
+
+  /* ===== DELIVERY AREAS ===== */
+  .areas-bg { background: var(--black2); }
+  .areas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  .area-card {
+    background: var(--black3); border: 1px solid rgba(212,175,55,0.1); border-radius: 14px;
+    padding: 20px 16px; display: flex; align-items: center; gap: 12px; transition: all 0.25s;
+  }
+  .area-card:hover { border-color: var(--gold); background: rgba(212,175,55,0.06); }
+  .area-icon { font-size: 1.5rem; }
+  .area-name { font-weight: 600; font-size: 0.9rem; color: var(--white); }
+  .area-pin { font-size: 0.75rem; color: var(--gray); }
+
+  /* ===== CONTACT ===== */
+  .contact-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+  .contact-info h2 { font-family: var(--font-display); font-size: 2.2rem; color: var(--white); font-weight: 900; margin-bottom: 16px; }
+  .contact-info p { color: var(--gray); line-height: 1.7; margin-bottom: 32px; }
+  .contact-items { display: flex; flex-direction: column; gap: 20px; }
+  .contact-item { display: flex; align-items: center; gap: 16px; }
+  .contact-icon {
+    width: 50px; height: 50px; background: rgba(212,175,55,0.1); border: 1px solid rgba(212,175,55,0.2);
+    border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0;
+  }
+  .contact-label { font-size: 0.75rem; color: var(--gray); margin-bottom: 2px; letter-spacing: 1px; text-transform: uppercase; }
+  .contact-val { font-weight: 600; color: var(--white); font-size: 0.95rem; }
+  .whatsapp-box {
+    background: linear-gradient(135deg, #0A1F0A, #0D2B0D); border: 1px solid rgba(37,211,102,0.25);
+    border-radius: 20px; padding: 32px; text-align: center;
+  }
+  .wa-icon { font-size: 4rem; margin-bottom: 16px; }
+  .whatsapp-box h3 { font-family: var(--font-display); font-size: 1.6rem; color: var(--white); margin-bottom: 10px; }
+  .whatsapp-box p { color: var(--gray); font-size: 0.88rem; line-height: 1.6; margin-bottom: 24px; }
+  .btn-whatsapp {
+    background: linear-gradient(135deg, #128C7E, #25D366); color: #fff;
+    border: none; padding: 15px 30px; border-radius: 12px; font-family: var(--font-body); font-weight: 700;
+    font-size: 1rem; cursor: pointer; transition: all 0.3s; display: inline-flex; align-items: center; gap: 10px;
+    text-decoration: none; width: 100%; justify-content: center;
+    box-shadow: 0 8px 25px rgba(37,211,102,0.3);
+  }
+  .btn-whatsapp:hover { transform: translateY(-3px); box-shadow: 0 14px 35px rgba(37,211,102,0.4); }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--black2); border-top: 1px solid rgba(212,175,55,0.1);
+    padding: 50px 20px 120px;
+  }
+  .footer-inner { max-width: 1300px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; }
+  .footer-brand .logo-text { font-size: 1.5rem; margin-bottom: 12px; display: block; }
+  .footer-brand p { color: var(--gray); font-size: 0.85rem; line-height: 1.7; max-width: 280px; margin-bottom: 20px; }
+  .footer-social { display: flex; gap: 12px; }
+  .social-btn {
+    width: 40px; height: 40px; background: var(--black3); border: 1px solid rgba(212,175,55,0.15);
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    color: var(--gray); font-size: 1rem; text-decoration: none; transition: all 0.25s;
+  }
+  .social-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .footer-col h4 { color: var(--white); font-weight: 700; margin-bottom: 18px; font-size: 0.9rem; letter-spacing: 0.5px; }
+  .footer-col a { display: block; color: var(--gray); text-decoration: none; font-size: 0.85rem; margin-bottom: 10px; transition: color 0.2s; }
+  .footer-col a:hover { color: var(--gold); }
+  .footer-bottom { max-width: 1300px; margin: 40px auto 0; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--gray); flex-wrap: wrap; gap: 8px; }
+  .footer-bottom a { color: var(--gold); text-decoration: none; }
+
+  /* ===== FLOATING BUTTONS ===== */
+  .float-whatsapp {
+    position: fixed; bottom: 90px; right: 20px; z-index: 900;
+    background: linear-gradient(135deg, #128C7E, #25D366); color: #fff;
+    width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; text-decoration: none; box-shadow: 0 8px 25px rgba(37,211,102,0.5);
+    animation: bounce 2s ease-in-out infinite; transition: transform 0.2s;
+  }
+  .float-whatsapp:hover { transform: scale(1.1); }
+  @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+  /* ===== BOTTOM NAV (Mobile) ===== */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 950;
+    background: rgba(17,17,17,0.97); backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(212,175,55,0.15);
+    display: flex; padding: 10px 0 14px;
+  }
+  .bottom-nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer; transition: all 0.2s; text-decoration: none; color: var(--gray);
+  }
+  .bottom-nav-item.active { color: var(--gold); }
+  .bottom-nav-item:hover { color: var(--gold); }
+  .nav-icon { font-size: 1.3rem; }
+  .nav-label { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.5px; }
+
+  /* ===== CART PANEL ===== */
+  .cart-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1100; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  .cart-overlay.open { opacity: 1; pointer-events: all; }
+  .cart-panel {
+    position: fixed; top: 0; right: 0; bottom: 0; width: 380px; max-width: 95vw;
+    background: var(--black2); border-left: 1px solid rgba(212,175,55,0.15);
+    z-index: 1101; transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex; flex-direction: column;
+  }
+  .cart-panel.open { transform: translateX(0); }
+  .cart-header {
+    padding: 24px 20px; border-bottom: 1px solid rgba(212,175,55,0.1);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cart-title { font-family: var(--font-display); font-size: 1.4rem; color: var(--white); font-weight: 900; }
+  .cart-close { background: var(--black3); border: 1px solid rgba(255,255,255,0.1); color: var(--white); width: 38px; height: 38px; border-radius: 10px; cursor: pointer; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .cart-close:hover { border-color: var(--gold); color: var(--gold); }
+  .cart-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+  .cart-items { padding: 20px; }
+  .cart-empty { text-align: center; padding: 60px 20px; color: var(--gray); }
+  .cart-empty-icon { font-size: 4rem; margin-bottom: 16px; display: block; }
+  .cart-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .ci-emoji { font-size: 2.2rem; width: 50px; height: 50px; border-radius: 8px; object-fit: cover; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .ci-info { flex: 1; }
+  .ci-name { font-weight: 600; font-size: 0.9rem; color: var(--white); margin-bottom: 4px; }
+  .ci-price { font-size: 0.85rem; color: var(--gold); font-weight: 700; }
+  .ci-qty { display: flex; align-items: center; gap: 10px; }
+  .qty-btn { background: var(--black3); border: 1px solid rgba(212,175,55,0.2); color: var(--white); width: 28px; height: 28px; border-radius: 8px; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .qty-btn:hover { background: var(--gold); color: var(--black); }
+  .qty-num { font-weight: 700; min-width: 20px; text-align: center; color: var(--white); }
+  .cart-footer { padding: 20px; border-top: 1px solid rgba(212,175,55,0.1); }
+  .cart-total { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .cart-total-label { color: var(--gray); font-size: 0.9rem; }
+  .cart-total-val { font-family: var(--font-display); font-size: 1.6rem; font-weight: 900; color: var(--gold); }
+  .checkout-form { margin-bottom: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .checkout-input {
+    background: var(--black3); border: 1px solid rgba(212,175,55,0.15); border-radius: 10px;
+    padding: 12px 14px; color: var(--white); font-family: var(--font-body); font-size: 0.88rem; outline: none;
+    transition: border-color 0.2s;
+  }
+  .checkout-input:focus { border-color: var(--gold); }
+  .checkout-input::placeholder { color: var(--gray2); }
+
+  /* ===== PRODUCT POPUP ===== */
+  .popup-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1200; display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  .popup-overlay.open { opacity: 1; pointer-events: all; }
+  .popup-box {
+    background: var(--black2); border: 1px solid rgba(212,175,55,0.2); border-radius: 24px;
+    max-width: 500px; width: 100%; padding: 32px; position: relative;
+    transform: scale(0.9); transition: transform 0.3s;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .popup-box::-webkit-scrollbar { width: 4px; }
+  .popup-box::-webkit-scrollbar-track { background: var(--black2); }
+  .popup-box::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+  .popup-overlay.open .popup-box { transform: scale(1); }
+  .popup-close { position: absolute; top: 16px; right: 16px; background: var(--black3); border: 1px solid rgba(255,255,255,0.1); color: var(--white); width: 36px; height: 36px; border-radius: 10px; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; }
+  .popup-emoji { font-size: 5rem; display: block; text-align: center; margin-bottom: 16px; }
+  .popup-name { font-family: var(--font-display); font-size: 1.6rem; color: var(--white); text-align: center; margin-bottom: 8px; }
+  .popup-desc { color: var(--gray); text-align: center; font-size: 0.88rem; line-height: 1.7; margin-bottom: 20px; }
+  .popup-price { text-align: center; font-family: var(--font-display); font-size: 2rem; color: var(--gold); font-weight: 900; margin-bottom: 24px; }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeInRight { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+  @keyframes floatBadge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes rotateSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(212,175,55,0.4); } 50% { box-shadow: 0 0 0 12px rgba(212,175,55,0); } }
+  .animate-in { opacity: 0; transform: translateY(30px); transition: all 0.6s ease; }
+  .animate-in.visible { opacity: 1; transform: translateY(0); }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--black3); border: 1px solid rgba(212,175,55,0.3); border-radius: 50px;
+    padding: 12px 24px; color: var(--white); font-size: 0.88rem; font-weight: 600;
+    z-index: 2000; opacity: 0; transition: all 0.3s; pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ===== MOBILE NAV DRAWER ===== */
+  .mobile-menu {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 1050;
+    background: var(--black2); transform: translateX(-100%); transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+    padding: 80px 30px 30px; display: flex; flex-direction: column; gap: 24px;
+  }
+  .mobile-menu.open { transform: translateX(0); }
+  .mobile-menu a { color: var(--white); text-decoration: none; font-size: 1.5rem; font-family: var(--font-display); font-weight: 700; padding-bottom: 16px; border-bottom: 1px solid rgba(212,175,55,0.1); transition: color 0.2s; }
+  .mobile-menu a:hover { color: var(--gold); }
+  .mobile-menu-close { position: absolute; top: 20px; right: 20px; background: none; border: 1px solid rgba(212,175,55,0.2); color: var(--white); width: 42px; height: 42px; border-radius: 10px; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 1024px) {
+    .hero-inner { grid-template-columns: 1fr; text-align: center; }
+    .hero p { max-width: 100%; }
+    .hero-actions { justify-content: center; }
+    .hero-stats { justify-content: center; }
+    .hero-visual { display: none; }
+    .categories-grid { grid-template-columns: repeat(2, 1fr); }
+    .reviews-grid { grid-template-columns: 1fr 1fr; }
+    .about-inner { grid-template-columns: 1fr; gap: 40px; }
+    .about-visual { display: none; }
+    .contact-inner { grid-template-columns: 1fr; }
+    .footer-inner { grid-template-columns: 1fr 1fr; }
+    .offers-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 768px) {
+    nav, .header-actions .btn-cart { display: none; }
+    .hamburger { display: flex; }
+    .categories-grid { gap: 10px; }
+    .products-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .reviews-grid { grid-template-columns: 1fr; }
+    .offers-grid { grid-template-columns: 1fr; }
+    .footer-inner { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 2rem; }
+    section { padding: 60px 16px; }
+    .search-bar-wrap { margin-top: 70px; }
+    .header-actions { gap: 6px; }
+  }
+
+  /* ===== RELATED PRODUCTS IN CART ===== */
+  .cart-related-scroll::-webkit-scrollbar { height: 4px; }
+  .cart-related-scroll::-webkit-scrollbar-track { background: var(--black3); }
+  .cart-related-scroll::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+  
+  .related-card {
+    width: 105px; flex-shrink: 0; background: var(--black3); border: 1px solid rgba(212,175,55,0.12);
+    border-radius: 10px; padding: 6px; display: flex; flex-direction: column; gap: 4px; position: relative;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .related-card:hover { transform: translateY(-2px); border-color: var(--gold); }
+  .related-img { width: 100%; height: 55px; border-radius: 6px; overflow: hidden; position: relative; background: var(--black4); display: flex; align-items: center; justify-content: center; }
+  .related-img img { width: 100%; height: 100%; object-fit: cover; }
+  .related-emoji { font-size: 1.8rem; }
+  .related-info { display: flex; flex-direction: column; gap: 1px; padding-right: 18px; }
+  .related-name { font-size: 0.68rem; font-weight: 600; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .related-price { font-size: 0.68rem; color: var(--gold); font-weight: 700; }
+  .related-add {
+    position: absolute; bottom: 6px; right: 6px; background: var(--gold); color: var(--black);
+    border: none; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 0.85rem; font-weight: 800; cursor: pointer; transition: all 0.2s;
+    line-height: 1; padding: 0 0 1px 0;
+  }
+  .related-add:hover { transform: scale(1.15); background: var(--white); color: var(--black); }
+</style>
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">🍕 Yoursmfood</div>
+  <div class="loader-sub">Premium Delivery Service</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<!-- HEADER -->
+<header id="header">
+  <div class="header-inner">
+    <a href="#" class="logo" style="display:flex;align-items:center;gap:8px;">
+      <img src="logo.jpg" alt="Yoursmfood" style="height: 40px; width: 40px; border-radius: 50%; object-fit: cover;">
+      <div class="logo-text">Yoursmfood<span>Delivery</span></div>
+    </a>
+    <nav>
+      <a href="#categories">Categories</a>
+      <a href="#menu">Menu</a>
+      <a href="#offers">Offers</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="header-actions">
+      <button class="btn-cart" onclick="toggleCart()">🛒 Cart <span class="cart-count" id="cartCount">0</span></button>
+      <div class="hamburger" onclick="toggleMobileMenu()" id="hamburger">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- SEARCH BAR -->
+<div class="search-bar-wrap" style="margin-top:70px;">
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input type="text" placeholder="Search for cakes, pizza, sweets, fast food..." id="searchInput" oninput="filterProducts()">
+  </div>
+</div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-menu-close" onclick="toggleMobileMenu()">✕</button>
+  <a href="#categories" onclick="toggleMobileMenu()">Categories</a>
+  <a href="#menu" onclick="toggleMobileMenu()">Menu</a>
+  <a href="#offers" onclick="toggleMobileMenu()">Offers</a>
+  <a href="#about" onclick="toggleMobileMenu()">About</a>
+  <a href="#contact" onclick="toggleMobileMenu()">Contact</a>
+</div>
+
+<!-- CATEGORIES -->
+<section class="categories-bg" id="categories" style="padding-top:20px;">
+  <div class="section-inner">
+    <div class="categories-grid animate-in" id="categoriesGrid">
+      <div class="cat-card active" onclick="filterByCategory('all')">
+        <span class="cat-emoji">🍽️</span>
+        <div class="cat-name">All Items</div>
+        <div class="cat-count">100+ items</div>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('cake')">
+        <span class="cat-emoji">🎂</span>
+        <div class="cat-name">Cakes</div>
+        <div class="cat-count">28 items</div>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('pizza')">
+        <span class="cat-emoji">🍕</span>
+        <div class="cat-name">Pizza</div>
+        <div class="cat-count">14 items</div>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('fastfood')">
+        <span class="cat-emoji">🍔</span>
+        <div class="cat-name">Fast Food</div>
+        <div class="cat-count">16 items</div>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('hotelfood')">
+        <span class="cat-emoji">🍛</span>
+        <div class="cat-name">Indian & Thali</div>
+        <div class="cat-count">15 options</div>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('sweet')">
+        <span class="cat-emoji">🍬</span>
+        <div class="cat-name">Sweets</div>
+        <div class="cat-count">8 items</div>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('drinks')">
+        <span class="cat-emoji">🥤</span>
+        <div class="cat-name">Ice Cream & Shakes</div>
+        <div class="cat-count">8 items</div>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('accessories')">
+        <span class="cat-emoji">🎈</span>
+        <div class="cat-name">Party Decor</div>
+        <div class="cat-count">10 items</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OFFERS -->
+<div class="offers animate-in" id="offers">
+  <div class="offers-grid">
+    <div class="offer-card gold-bg">
+      <span class="offer-badge gold">🔥 Hot Deal</span>
+      <h3>First Order <span class="offer-discount">20% OFF</span></h3>
+      <p>New customers get flat 20% off on their first order. Use code: <strong style="color:var(--gold)">FIRST20</strong></p>
+      <div class="offer-emoji">🎉</div>
+    </div>
+    <div class="offer-card red-bg">
+      <span class="offer-badge red">⏰ Limited</span>
+      <h3>Weekend Special <span class="offer-discount" style="color:#ff6b6b">15% OFF</span></h3>
+      <p>Every Saturday & Sunday — enjoy 15% off on all pizza orders. Don't miss it!</p>
+      <div class="offer-emoji">🍕</div>
+    </div>
+    <div class="offer-card dark-bg">
+      <span class="offer-badge green">🎂 Celebrate</span>
+      <h3>Cake + Sweets <span class="offer-discount" style="color:var(--green)">Combo</span></h3>
+      <p>Order any cake with sweets and get free home delivery anywhere in Nawada.</p>
+      <div class="offer-emoji">🍬</div>
+    </div>
+  </div>
+</div>
+
+<!-- MENU -->
+<section id="menu" style="padding-top:10px;">
+  <div class="section-inner">
+    <div class="products-grid" id="productsGrid"></div>
+  </div>
+</section>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-badge">Premium Food Delivery · Nawada, GB Nagar</div>
+      <h1>Luxury Food <br>Delivered to Your <span class="gold">Doorstep</span></h1>
+      <p>Experience the finest cakes, pizzas, sweets & fast food from Yoursmfood — crafted with love, delivered with speed to Nawada & surrounding areas.</p>
+      <div class="hero-actions">
+        <a href="#menu" class="btn-primary">🍕 Order Now</a>
+        <a href="#contact" class="btn-secondary">📞 Contact Us</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-num">500+</div><div class="stat-label">Happy Customers</div></div>
+        <div class="stat"><div class="stat-num">50+</div><div class="stat-label">Menu Items</div></div>
+        <div class="stat"><div class="stat-num">30min</div><div class="stat-label">Avg. Delivery</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-circle">
+        <div class="hero-food-emoji">🎂</div>
+      </div>
+      <div class="food-badge-float b1">
+        <span class="fbadge-icon">🍕</span>
+        <div class="fbadge-text"><strong>Fresh Pizzas</strong><span>Daily Made</span></div>
+      </div>
+      <div class="food-badge-float b2">
+        <span class="fbadge-icon">🍰</span>
+        <div class="fbadge-text"><strong>Custom Cakes</strong><span>All Occasions</span></div>
+      </div>
+      <div class="food-badge-float b3">
+        <span class="fbadge-icon">⚡</span>
+        <div class="fbadge-text"><strong>Fast Delivery</strong><span>30 min avg</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- REVIEWS -->
+<section class="reviews-bg">
+  <div class="section-inner">
+    <div class="section-header animate-in">
+      <span class="section-tag">Testimonials</span>
+      <h2 class="section-title">Customer <span class="gold">Reviews</span></h2>
+      <div class="gold-divider"></div>
+    </div>
+    <div class="reviews-grid animate-in">
+      <div class="review-card">
+        <div class="review-stars">⭐⭐⭐⭐⭐</div>
+        <p class="review-text">"Ordered a custom birthday cake and it was absolutely stunning! The taste was divine and delivery was on time. Best cake in Nawada!"</p>
+        <div class="review-author">
+          <div class="review-avatar">P</div>
+          <div><div class="review-name">Priya Sharma</div><div class="review-loc">📍 Nawada</div></div>
+        </div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">⭐⭐⭐⭐⭐</div>
+        <p class="review-text">"Pizza was so fresh and crispy! Just WhatsApp the order and within 30 minutes it was at my door. Highly recommend Yoursmfood!"</p>
+        <div class="review-author">
+          <div class="review-avatar">R</div>
+          <div><div class="review-name">Rahul Verma</div><div class="review-loc">📍 Sector 27, GB Nagar</div></div>
+        </div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">⭐⭐⭐⭐⭐</div>
+        <p class="review-text">"The sweets are authentic and taste like homemade. Got gulab jamun and kaju katli for Diwali — everyone loved them. Will order again!"</p>
+        <div class="review-author">
+          <div class="review-avatar">A</div>
+          <div><div class="review-name">Anita Singh</div><div class="review-loc">📍 Nawada Colony</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-inner">
+    <div class="about-inner">
+      <div class="about-visual animate-in">
+        <div class="about-box">
+          <span class="about-emoji">🍽️</span>
+          <div class="about-brand">Yoursmfood</div>
+          <div class="about-tagline">DELIVERY · NAWADA · UP</div>
+          <div class="about-float f1">
+            <div class="about-float-label">Est.</div>
+            <div class="about-float-val">2023</div>
+          </div>
+          <div class="about-float f2">
+            <div class="about-float-label">Rating</div>
+            <div class="about-float-val">⭐ 4.9</div>
+          </div>
+        </div>
+      </div>
+      <div class="about-content animate-in">
+        <span class="section-tag">About Us</span>
+        <h2>Nawada's <span style="color:var(--gold)">Most Loved</span> Food Delivery</h2>
+        <p>Yoursmfood brings premium quality food right to your doorstep in Nawada and Gautam Buddh Nagar. We specialize in delicious cakes, fresh pizzas, authentic Indian sweets, and tasty fast food.</p>
+        <p>Every order is prepared with love, using fresh ingredients. Whether it's a birthday celebration, festival occasion, or just a craving — we've got you covered!</p>
+        <ul class="about-list">
+          <li>Fresh ingredients sourced daily from local markets</li>
+          <li>Custom cakes for birthdays, weddings & all occasions</li>
+          <li>WhatsApp ordering — super simple and convenient</li>
+          <li>Fast delivery within 30 minutes across Nawada</li>
+          <li>Authentic Indian sweets & modern fast food</li>
+        </ul>
+        <a href="https://wa.me/917065893906" class="btn-primary" target="_blank">📲 Order on WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DELIVERY AREAS -->
+<section class="areas-bg">
+  <div class="section-inner">
+    <div class="section-header animate-in">
+      <span class="section-tag">We Deliver To</span>
+      <h2 class="section-title">Delivery <span class="gold">Areas</span></h2>
+      <div class="gold-divider"></div>
+      <p class="section-subtitle">Serving Nawada & surrounding areas of Gautam Buddh Nagar</p>
+    </div>
+    <div class="areas-grid animate-in">
+      <div class="area-card"><span class="area-icon">📍</span><div><div class="area-name">Nawada</div><div class="area-pin">203201</div></div></div>
+      <div class="area-card"><span class="area-icon">📍</span><div><div class="area-name">Sector 27</div><div class="area-pin">GB Nagar</div></div></div>
+      <div class="area-card"><span class="area-icon">📍</span><div><div class="area-name">Sector 36</div><div class="area-pin">Noida</div></div></div>
+      <div class="area-card"><span class="area-icon">📍</span><div><div class="area-name">Nawada Colony</div><div class="area-pin">Near Market</div></div></div>
+      <div class="area-card"><span class="area-icon">📍</span><div><div class="area-name">Bisrakh</div><div class="area-pin">GB Nagar</div></div></div>
+      <div class="area-card"><span class="area-icon">📍</span><div><div class="area-name">Dadri Road</div><div class="area-pin">Nearby Areas</div></div></div>
+      <div class="area-card"><span class="area-icon">📍</span><div><div class="area-name">Kasna</div><div class="area-pin">Greater Noida</div></div></div>
+      <div class="area-card"><span class="area-icon">📍</span><div><div class="area-name">Surajpur</div><div class="area-pin">GB Nagar</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-inner">
+    <div class="contact-inner">
+      <div class="contact-info animate-in">
+        <span class="section-tag">Get In Touch</span>
+        <h2>Contact <span style="color:var(--gold)">Yoursmfood</span></h2>
+        <p>Ready to order? Reach out to us on WhatsApp for instant ordering. We're available 7 days a week!</p>
+        <div class="contact-items">
+          <div class="contact-item">
+            <div class="contact-icon">📱</div>
+            <div><div class="contact-label">WhatsApp / Phone</div><div class="contact-val">+91 70658 93906</div></div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">✉️</div>
+            <div><div class="contact-label">Email</div><div class="contact-val">youmrsfood@gmail.com</div></div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">📍</div>
+            <div><div class="contact-label">Address</div><div class="contact-val">Nawada, Gautam Buddh Nagar, UP – 203201</div></div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">⏰</div>
+            <div><div class="contact-label">Working Hours</div><div class="contact-val">Daily: 9:00 AM – 10:00 PM</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="animate-in">
+        <div class="whatsapp-box">
+          <div class="wa-icon">💬</div>
+          <h3>Order via WhatsApp</h3>
+          <p>The easiest way to order! Chat with us on WhatsApp, tell us what you want, and we'll deliver it fresh to your door.</p>
+          <a href="https://wa.me/917065893906?text=Hello%20Yoursmfood%20Delivery!%20I%20would%20like%20to%20place%20an%20order." class="btn-whatsapp" target="_blank">💬 Chat on WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="logo-text" style="font-family:var(--font-display);color:var(--gold);font-size:1.4rem;font-weight:900;display:block;margin-bottom:10px;">🍽️ Yoursmfood</span>
+      <p>Premium food delivery service in Nawada, Gautam Buddh Nagar. Cakes, Pizza, Sweets & Fast Food — delivered with love.</p>
+      <div class="footer-social">
+        <a class="social-btn" href="https://wa.me/917065893906" target="_blank">💬</a>
+        <a class="social-btn" href="mailto:youmrsfood@gmail.com">📧</a>
+        <a class="social-btn" href="#">📘</a>
+        <a class="social-btn" href="#">📸</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <a href="#home">Home</a>
+      <a href="#menu">Menu</a>
+      <a href="#offers">Offers</a>
+      <a href="#about">About Us</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="footer-col">
+      <h4>Categories</h4>
+      <a href="#menu">🎂 Cakes</a>
+      <a href="#menu">🍕 Pizza</a>
+      <a href="#menu">🍮 Sweets</a>
+      <a href="#menu">🍔 Fast Food</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <a href="tel:+917065893906">📱 +91 70658 93906</a>
+      <a href="mailto:youmrsfood@gmail.com">📧 Email Us</a>
+      <a href="#" style="color:var(--gray);font-size:0.82rem;">📍 Nawada, GB Nagar, UP 203201</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Yoursmfood. All rights reserved.</span>
+    <span>Made with ❤️ in Nawada, UP</span>
+  </div>
+</footer>
+
+<!-- FLOATING WHATSAPP -->
+<a href="https://wa.me/917065893906?text=Hello%20Yoursmfood!" class="float-whatsapp" target="_blank" title="Order on WhatsApp">💬</a>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <a href="#home" class="bottom-nav-item active"><span class="nav-icon">🏠</span><span class="nav-label">Home</span></a>
+  <a href="#menu" class="bottom-nav-item"><span class="nav-icon">🍽️</span><span class="nav-label">Menu</span></a>
+  <a href="#offers" class="bottom-nav-item"><span class="nav-icon">🏷️</span><span class="nav-label">Offers</span></a>
+  <div class="bottom-nav-item" onclick="toggleCart()"><span class="nav-icon">🛒</span><span class="nav-label">Cart</span></div>
+  <a href="#contact" class="bottom-nav-item"><span class="nav-icon">📞</span><span class="nav-label">Contact</span></a>
+</nav>
+
+<!-- CART PANEL -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-header">
+    <div class="cart-title">🛒 Your Cart</div>
+    <button class="cart-close" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-body">
+    <div class="cart-items" id="cartItems">
+      <div class="cart-empty">
+        <span class="cart-empty-icon">🛒</span>
+        <p>Your cart is empty</p>
+        <p style="font-size:0.8rem;color:var(--gray2);margin-top:6px;">Add delicious items from our menu!</p>
+      </div>
+    </div>
+    
+    <!-- RELATED PRODUCTS SECTION -->
+    <div class="cart-related" id="cartRelated" style="display:none; padding: 15px 20px 5px; border-top: 1px solid rgba(212,175,55,0.1); background: rgba(212,175,55,0.02);">
+      <div class="cart-related-title" style="font-size: 0.75rem; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+        ✨ You May Also Like
+      </div>
+      <div class="cart-related-scroll" id="cartRelatedScroll" style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px;">
+        <!-- Dynamic related items will go here -->
+      </div>
+    </div>
+
+    <div class="cart-footer" id="cartFooter" style="display:none;">
+      <div class="cart-total">
+        <span class="cart-total-label">Total Amount</span>
+        <span class="cart-total-val" id="cartTotal">₹0</span>
+      </div>
+      <div class="checkout-form">
+        <input class="checkout-input" type="text" id="customerName" placeholder="Your Name *">
+        <input class="checkout-input" type="tel" id="customerPhone" placeholder="Phone Number *">
+        <input class="checkout-input" type="text" id="customerAddress" placeholder="Delivery Address *">
+      </div>
+      <button class="btn-whatsapp" onclick="checkoutWhatsApp()">💬 Order via WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCT POPUP -->
+<div class="popup-overlay" id="popupOverlay" onclick="closePopup(event)">
+  <div class="popup-box">
+    <button class="popup-close" onclick="closePopupDirect()">✕</button>
+    <div id="popupImageContainer" style="width:100%; height:200px; border-radius:12px; overflow:hidden; margin-bottom:20px; background:var(--black3);">
+      <img id="popupImg" src="" style="width:100%; height:100%; object-fit:cover;">
+    </div>
+    <div class="popup-name" id="popupName"></div>
+    <p class="popup-desc" id="popupDesc"></p>
+    <div class="popup-price" id="popupPrice"></div>
+    <button class="btn-primary" style="width:100%;justify-content:center;" onclick="addFromPopup()">🛒 Add to Cart</button>
+    
+    <!-- RELATED PRODUCTS IN POPUP -->
+    <div class="popup-related" id="popupRelated" style="display:none; margin-top: 24px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px;">
+      <div class="popup-related-title" style="font-size: 0.75rem; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; text-align: left; display: flex; align-items: center; gap: 6px;">
+        ✨ You May Also Like
+      </div>
+      <div class="popup-related-scroll" id="popupRelatedScroll" style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px;">
+        <!-- Dynamic popup related items will load here -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== FIREBASE INIT ==========
+const firebaseConfig = {
+  apiKey: "AIzaSyDdRms3eG0vo90zaKjugB1BrgGJuf1vrfg",
+  authDomain: "your-sm-food.firebaseapp.com",
+  projectId: "your-sm-food",
+  storageBucket: "your-sm-food.firebasestorage.app",
+  messagingSenderId: "876854975042",
+  appId: "1:876854975042:web:bcc79b10ec442bebfa2bdb",
+  measurementId: "G-GJCZ3T6SEC"
+};
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+const db = firebase.firestore();
+
+// ========== DATA ==========
+let products = [];
+let cart = [];
+let currentFilter = 'all';
+let currentPopupProduct = null;
+
+async function loadProductsFromFirebase() {
+  try {
+    // 1. Fetch categories
+    let categoriesList = [];
+    try {
+      const catSnapshot = await db.collection('categories').get();
+      catSnapshot.forEach(doc => {
+        categoriesList.push({ id: doc.id, ...doc.data() });
+      });
+    } catch (catError) {
+      console.error("Error loading categories:", catError);
+    }
+
+    // Seeding fallback if categories collection doesn't exist or is empty
+    if (categoriesList.length === 0) {
+      categoriesList = [
+        { id: 'cake', name: 'Cakes', emoji: '🎂' },
+        { id: 'pizza', name: 'Pizza', emoji: '🍕' },
+        { id: 'fastfood', name: 'Fast Food', emoji: '🍔' },
+        { id: 'hotelfood', name: 'Indian & Thali', emoji: '🍛' },
+        { id: 'sweet', name: 'Sweets', emoji: '🍬' },
+        { id: 'drinks', name: 'Ice Cream & Shakes', emoji: '🥤' },
+        { id: 'accessories', name: 'Party Decor', emoji: '🎈' }
+      ];
+    }
+    window.categories = categoriesList;
+
+    const snapshot = await db.collection('products').orderBy('timestamp', 'desc').get();
+    products = [];
+    snapshot.forEach(doc => {
+      products.push({ id: doc.id, ...doc.data() });
+    });
+      if (products.length === 0) {
+        throw new Error('Database is empty');
+      }
+      
+      // Assign sequential product IDs to any products that lack them
+      let nextId = 1;
+      products.forEach(p => {
+        if (!p.productId || typeof p.productId !== 'number') {
+          p.productId = nextId;
+        }
+        if (p.productId >= nextId) {
+          nextId = p.productId + 1;
+        }
+      });
+
+      renderCategoriesMenu();
+      filterByCategory('all');
+    } catch (error) {
+      console.error("Error loading products, using fallback:", error);
+      // HARDCODED FALLBACK
+      products = [
+        { id:'fb1', name:'Matka 1 Kg Cake', emoji:'🎂', price:799, desc:'Premium Matka Cake', category:'cake', badge:'Premium' },
+        { id:'fb2', name:'Matka Cake Half Kg', emoji:'🎂', price:499, desc:'Delicious Matka Cake', category:'cake', badge:'' },
+        { id:'fb3', name:'Butterscotch 1 Kg Cake', emoji:'🎂', price:499, desc:'Classic Butterscotch', category:'cake', badge:'' },
+        { id:'fb4', name:'Pineapple 1 Kg Cake', emoji:'🍍', price:499, desc:'Fresh Pineapple flavor', category:'cake', badge:'' },
+        { id:'fb5', name:'Chocolate 1 Kg Cake', emoji:'🍫', price:499, desc:'Rich Chocolate Cake', category:'cake', badge:'Best Seller' },
+        { id:'fb6', name:'Black Forest 1 Kg Cake', emoji:'🍒', price:499, desc:'Classic Black Forest', category:'cake', badge:'' },
+        { id:'fb7', name:'Red Forest 1 Kg Cake', emoji:'🍓', price:499, desc:'Red Forest delight', category:'cake', badge:'' },
+        { id:'fb8', name:'Strawberry 1 Kg Cake', emoji:'🍓', price:499, desc:'Fresh Strawberry Cake', category:'cake', badge:'' },
+        { id:'fb9', name:'Red Velvet 1 Kg Cake', emoji:'🍰', price:799, desc:'Premium Red Velvet', category:'cake', badge:'Popular' },
+        { id:'fb10', name:'Red Choco 1 Kg Cake', emoji:'🍫', price:999, desc:'Red Velvet & Chocolate mix', category:'cake', badge:'' },
+        { id:'fb11', name:'1 Kg Premium Cake', emoji:'🎂', price:999, desc:'Chef special premium cake', category:'cake', badge:'Premium' },
+        { id:'fb12', name:'Quality 100% Cake 1 Kg', emoji:'🎂', price:499, desc:'Best quality fresh cake', category:'cake', badge:'' },
+        { id:'fb13', name:'Full Chocolate 1 Kg Premium Cake', emoji:'🍫', price:1199, desc:'Loaded with premium chocolate', category:'cake', badge:'Premium' },
+        { id:'fb14', name:'Chocolate 1 Kg Premium Cake', emoji:'🍫', price:499, desc:'Premium Chocolate Cake', category:'cake', badge:'' },
+        { id:'fb15', name:'Butterscotch 1 Kg Premium Cake', emoji:'🎂', price:499, desc:'Premium Butterscotch Cake', category:'cake', badge:'' },
+        { id:'fb16', name:'Pineapple Half Kg Cake', emoji:'🍍', price:499, desc:'Fresh Pineapple half kg', category:'cake', badge:'' },
+        { id:'fb17', name:'2 Kg Cake', emoji:'🎂', price:1799, desc:'2 Kg Party Cake', category:'cake', badge:'' },
+        { id:'fb18', name:'Chocolate 2 Kg Cake', emoji:'🍫', price:999, desc:'2 Kg Chocolate Cake', category:'cake', badge:'' },
+        { id:'fb19', name:'Strawberry 2 Kg Cake', emoji:'🍓', price:799, desc:'2 Kg Strawberry Cake', category:'cake', badge:'' },
+        { id:'fb20', name:'2 Kg Heart Cake', emoji:'❤️', price:1799, desc:'Special Heart Shaped 2 Kg Cake', category:'cake', badge:'Special' },
+        { id:'fb21', name:'3 Kg Cake', emoji:'🎂', price:1199, desc:'3 Kg Celebration Cake', category:'cake', badge:'' },
+        { id:'fb22', name:'3 Kg Birthday Cake', emoji:'🎉', price:799, desc:'3 Kg Birthday Cake', category:'cake', badge:'' },
+        { id:'fb23', name:'Pineapple 3 Kg Cake', emoji:'🍍', price:899, desc:'3 Kg Pineapple Cake', category:'cake', badge:'' },
+        { id:'fb24', name:'3 Kg Designer Cake', emoji:'🎀', price:1299, desc:'Premium Designer Cake', category:'cake', badge:'Designer' },
+        { id:'fb25', name:'4 Kg Cake', emoji:'🎂', price:1599, desc:'4 Kg Big Party Cake', category:'cake', badge:'' },
+        { id:'fb26', name:'5 Kg Cake', emoji:'🎂', price:1499, desc:'5 Kg Celebration Cake', category:'cake', badge:'' },
+        { id:'fb27', name:'5 Kg Chocolate Cake', emoji:'🍫', price:1299, desc:'5 Kg Chocolate Party Cake', category:'cake', badge:'' },
+        { id:'fb28', name:'10 Kg Cake', emoji:'🎂', price:1899, desc:'10 Kg Grand Celebration Cake', category:'cake', badge:'Mega' },
+        { id:'fb29', name:'Tomato Small Pizza', emoji:'🍅', price:149, desc:'Fresh tomato on cheese base', category:'pizza', badge:'' },
+        { id:'fb30', name:'Capsicum Small Pizza', emoji:'🫑', price:149, desc:'Fresh capsicum pizza', category:'pizza', badge:'' },
+        { id:'fb31', name:'Onion Small Pizza', emoji:'🧅', price:155, desc:'Crispy onion pizza', category:'pizza', badge:'' },
+        { id:'fb32', name:'Paneer Tomato Small Pizza', emoji:'🍕', price:199, desc:'Paneer and tomato loaded', category:'pizza', badge:'' },
+        { id:'fb33', name:'Onion Capsicum Small Pizza', emoji:'🍕', price:199, desc:'Onion and capsicum mix', category:'pizza', badge:'' },
+        { id:'fb34', name:'Golden Corn Small Pizza', emoji:'🌽', price:169, desc:'Sweet corn pizza', category:'pizza', badge:'' },
+        { id:'fb35', name:'Paneer Golden Corn Small Pizza', emoji:'🍕', price:199, desc:'Paneer and corn combo', category:'pizza', badge:'' },
+        { id:'fb36', name:'Paneer Capsicum Small Pizza', emoji:'🫑', price:199, desc:'Paneer with capsicum', category:'pizza', badge:'' },
+        { id:'fb37', name:'Paneer Onion Small Pizza', emoji:'🧅', price:199, desc:'Paneer and onion', category:'pizza', badge:'' },
+        { id:'fb38', name:'Golden Corn Onion Small Pizza', emoji:'🌽', price:199, desc:'Corn and onion mix', category:'pizza', badge:'' },
+        { id:'fb39', name:'Mix Veg Pizza Small', emoji:'🥗', price:299, desc:'Loaded mix vegetables', category:'pizza', badge:'Veggie' },
+        { id:'fb40', name:'Paneer Mix Veg Small Pizza', emoji:'🍕', price:299, desc:'Paneer and mix vegetables', category:'pizza', badge:'' },
+        { id:'fb41', name:'Full Mix Veg Small Pizza', emoji:'🍕', price:349, desc:'Fully loaded mix veg', category:'pizza', badge:'Loaded' },
+        { id:'fb42', name:'Red Pepper Paneer Mix Veg Pizza', emoji:'🌶️', price:399, desc:'Spicy red pepper with paneer', category:'pizza', badge:'Spicy' },
+        { id:'fb43', name:'Steam Momos', emoji:'🥟', price:149, desc:'Hot steamed momos', category:'fastfood', badge:'Hot' },
+        { id:'fb44', name:'6 Samosa', emoji:'🥠', price:199, desc:'Crispy hot samosas', category:'fastfood', badge:'' },
+        { id:'fb45', name:'Burger', emoji:'🍔', price:149, desc:'Classic veg burger', category:'fastfood', badge:'' },
+        { id:'fb46', name:'Cheese Burger', emoji:'🍔', price:249, desc:'Loaded cheese burger', category:'fastfood', badge:'' },
+        { id:'fb47', name:'Egg Roll', emoji:'🌯', price:149, desc:'Tasty egg roll', category:'fastfood', badge:'' },
+        { id:'fb48', name:'Masala Dosa', emoji:'🥞', price:199, desc:'Crispy masala dosa', category:'fastfood', badge:'' },
+        { id:'fb49', name:'Bread Pakoda Sada', emoji:'🥪', price:149, desc:'Plain bread pakoda', category:'fastfood', badge:'' },
+        { id:'fb50', name:'Noodles Half', emoji:'🍜', price:149, desc:'Half portion veg noodles', category:'fastfood', badge:'' },
+        { id:'fb51', name:'Noodles Full', emoji:'🍜', price:249, desc:'Full portion veg noodles', category:'fastfood', badge:'' },
+        { id:'fb52', name:'Chilly Potato Half', emoji:'🍟', price:149, desc:'Spicy chilly potato half', category:'fastfood', badge:'' },
+        { id:'fb53', name:'Chilly Potato Full', emoji:'🍟', price:249, desc:'Spicy chilly potato full', category:'fastfood', badge:'' },
+        { id:'fb54', name:'4 Breads Sandwich', emoji:'🥪', price:180, desc:'Big 4-bread veg sandwich', category:'fastfood', badge:'' },
+        { id:'fb55', name:'Chap 5 Piece', emoji:'🍖', price:199, desc:'Delicious soya chap', category:'fastfood', badge:'' },
+        { id:'fb56', name:'Pau Bhaji', emoji:'🥘', price:199, desc:'Spicy pav bhaji with butter', category:'fastfood', badge:'Popular' },
+        { id:'fb57', name:'Chole Bhature', emoji:'🍛', price:159, desc:'Classic chole bhature', category:'fastfood', badge:'' },
+        { id:'fb58', name:'Popcorn', emoji:'🍿', price:99, desc:'Hot butter popcorn', category:'fastfood', badge:'' },
+        { id:'fb59', name:'Khane Ki Thali', emoji:'🍱', price:399, desc:'Complete Indian meal thali', category:'hotelfood', badge:'Meal' },
+        { id:'fb60', name:'4 Roti 2 Sabji Aur Salad', emoji:'🍛', price:159, desc:'Mini meal combo', category:'hotelfood', badge:'' },
+        { id:'fb61', name:'Matter Paneer 6 Roti', emoji:'🍲', price:399, desc:'Matar paneer with 6 rotis', category:'hotelfood', badge:'' },
+        { id:'fb62', name:'Sahi Paneer 6 Roti', emoji:'🍲', price:399, desc:'Shahi paneer with 6 rotis', category:'hotelfood', badge:'' },
+        { id:'fb63', name:'Dal Makhani 6 Roti', emoji:'🍲', price:399, desc:'Dal makhani with 6 rotis', category:'hotelfood', badge:'' },
+        { id:'fb64', name:'Mix Veg 6 Roti', emoji:'🍲', price:399, desc:'Mix veg with 6 rotis', category:'hotelfood', badge:'' },
+        { id:'fb65', name:'Soya Chap 6 Roti', emoji:'🍲', price:399, desc:'Soya chap with 6 rotis', category:'hotelfood', badge:'' },
+        { id:'fb66', name:'Do Chur Chur Naan Shahi Paneer', emoji:'🫓', price:249, desc:'Chur chur naan with shahi paneer', category:'hotelfood', badge:'Special' },
+        { id:'fb67', name:'Do Tandoori Shahi Paneer Dal Makhani', emoji:'🍛', price:249, desc:'Tandoori combo meal', category:'hotelfood', badge:'' },
+        { id:'fb68', name:'Chole Kulcha', emoji:'🫓', price:159, desc:'Classic chole kulche', category:'hotelfood', badge:'' },
+        { id:'fb69', name:'Puri Sabji', emoji:'🫓', price:99, desc:'Puri with spicy aloo sabji', category:'hotelfood', badge:'' },
+        { id:'fb70', name:'Biryani 500 Gram', emoji:'🍚', price:149, desc:'Aromatic veg biryani', category:'hotelfood', badge:'' },
+        { id:'fb71', name:'Butter Roti 10 Piece', emoji:'🫓', price:199, desc:'10 pieces of hot butter roti', category:'hotelfood', badge:'' },
+        { id:'fb72', name:'Tandoori Roti 10 Piece', emoji:'🫓', price:149, desc:'10 pieces tandoori roti', category:'hotelfood', badge:'' },
+        { id:'fb73', name:'Kadi Pakoda Half', emoji:'🍲', price:189, desc:'Traditional Punjabi kadhi pakoda', category:'hotelfood', badge:'' },
+        { id:'fb74', name:'Rasgulla 1 Kg', emoji:'⚪', price:399, desc:'1 Kg fresh rasgulla', category:'sweet', badge:'' },
+        { id:'fb75', name:'Gulab Jamun 1 Kg', emoji:'🟫', price:399, desc:'1 Kg hot gulab jamun', category:'sweet', badge:'' },
+        { id:'fb76', name:'Rasmalai 1 Piece', emoji:'🍮', price:59, desc:'Fresh spongy rasmalai', category:'sweet', badge:'' },
+        { id:'fb77', name:'Ghevar 1 Kg', emoji:'🍩', price:350, desc:'Traditional Rajasthani ghevar', category:'sweet', badge:'' },
+        { id:'fb78', name:'Ghevar Special 1 Kg', emoji:'🍩', price:799, desc:'Special rich ghevar', category:'sweet', badge:'Premium' },
+        { id:'fb79', name:'Besan Ke 1 Kg Laddu', emoji:'🟡', price:280, desc:'Pure desi ghee besan laddu', category:'sweet', badge:'' },
+        { id:'fb80', name:'Bundi Ke 1 Kg Laddu', emoji:'🟠', price:280, desc:'Fresh bundi laddu', category:'sweet', badge:'' },
+        { id:'fb81', name:'1 Kg Mava', emoji:'🥛', price:599, desc:'Pure fresh mava/khoya', category:'sweet', badge:'' },
+        { id:'fb82', name:'All Shake Available Juice', emoji:'🍹', price:149, desc:'Refreshing fruit shake/juice', category:'drinks', badge:'' },
+        { id:'fb83', name:'Mango Shake', emoji:'🥭', price:149, desc:'Thick fresh mango shake', category:'drinks', badge:'' },
+        { id:'fb84', name:'Cold Coffee', emoji:'🧋', price:299, desc:'Creamy cold coffee with ice cream', category:'drinks', badge:'' },
+        { id:'fb85', name:'Vanilla Ice Cream 250gm', emoji:'🍦', price:299, desc:'Classic vanilla ice cream', category:'drinks', badge:'' },
+        { id:'fb86', name:'Strawberry Ice Cream 250gm', emoji:'🍧', price:299, desc:'Strawberry flavor ice cream', category:'drinks', badge:'' },
+        { id:'fb87', name:'Pineapple Ice Cream 250gm', emoji:'🍨', price:299, desc:'Pineapple flavor ice cream', category:'drinks', badge:'' },
+        { id:'fb88', name:'Butterscotch Ice Cream 250gm', emoji:'🍦', price:299, desc:'Butterscotch flavor ice cream', category:'drinks', badge:'' },
+        { id:'fb89', name:'Ice Cream', emoji:'🍦', price:99, desc:'Single scoop ice cream', category:'drinks', badge:'' },
+        { id:'fb90', name:'Candle Per Letter', emoji:'🕯️', price:15, desc:'Birthday letter candles', category:'accessories', badge:'' },
+        { id:'fb91', name:'Letter Balloon Per Letter', emoji:'🎈', price:40, desc:'Foil letter balloons', category:'accessories', badge:'' },
+        { id:'fb92', name:'Balloon Pack', emoji:'🎈', price:89, desc:'Pack of colorful balloons', category:'accessories', badge:'' },
+        { id:'fb93', name:'Happy Birthday Balloons', emoji:'🎈', price:199, desc:'Happy birthday balloon set', category:'accessories', badge:'' },
+        { id:'fb94', name:'Happy Anniversary Balloon', emoji:'🎈', price:199, desc:'Happy anniversary balloon set', category:'accessories', badge:'' },
+        { id:'fb95', name:'Happy Birthday Reels Decoration', emoji:'🎉', price:199, desc:'Birthday decoration props', category:'accessories', badge:'' },
+        { id:'fb96', name:'Jalar Birthday Decoration', emoji:'🎊', price:79, desc:'Decorative jalar', category:'accessories', badge:'' },
+        { id:'fb97', name:'Cap Birthday', emoji:'🧢', price:49, desc:'Birthday party caps', category:'accessories', badge:'' },
+        { id:'fb98', name:'Party Pop', emoji:'🎉', price:199, desc:'Party popper spray', category:'accessories', badge:'' },
+        { id:'fb99', name:'Toppy 100 Piece', emoji:'🍬', price:89, desc:'100 pieces of toffees/candies', category:'accessories', badge:'' }
+      ];
+      
+      // Assign sequential product IDs to fallback products
+      let nextId = 1;
+      products.forEach(p => {
+        p.productId = nextId++;
+      });
+
+      window.categories = [
+        { id: 'cake', name: 'Cakes', emoji: '🎂' },
+        { id: 'pizza', name: 'Pizza', emoji: '🍕' },
+        { id: 'fastfood', name: 'Fast Food', emoji: '🍔' },
+        { id: 'hotelfood', name: 'Indian & Thali', emoji: '🍛' },
+        { id: 'sweet', name: 'Sweets', emoji: '🍬' },
+        { id: 'drinks', name: 'Ice Cream & Shakes', emoji: '🥤' },
+        { id: 'accessories', name: 'Party Decor', emoji: '🎈' }
+      ];
+
+      renderCategoriesMenu();
+      filterByCategory('all');
+    }
+}
+loadProductsFromFirebase();
+
+function renderCategoriesMenu() {
+  const grid = document.getElementById('categoriesGrid');
+  if (!grid) return;
+  
+  const categories = window.categories || [];
+  const totalCount = products.length;
+  
+  let html = `
+    <div class="cat-card ${currentFilter === 'all' ? 'active' : ''}" onclick="filterByCategory('all')">
+      <span class="cat-emoji">🍽️</span>
+      <div class="cat-name">All Items</div>
+      <div class="cat-count">${totalCount}+ items</div>
+    </div>
+  `;
+  
+  categories.forEach(cat => {
+    const count = products.filter(p => p.category === cat.id).length;
+    
+    let imgHtml = '';
+    if (cat.imageUrl) {
+      imgHtml = `<img src="${cat.imageUrl}" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; vertical-align: middle; border: 1.5px solid rgba(212,175,55,0.4);">`;
+    } else {
+      const prod = products.find(p => p.category === cat.id && p.imageUrl);
+      if (prod) {
+        imgHtml = `<img src="${prod.imageUrl}" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; vertical-align: middle; border: 1.5px solid rgba(212,175,55,0.4);">`;
+      } else {
+        imgHtml = cat.emoji || '🍔';
+      }
+    }
+    
+    html += `
+      <div class="cat-card ${currentFilter === cat.id ? 'active' : ''}" onclick="filterByCategory('${cat.id}')">
+        <span class="cat-emoji">${imgHtml}</span>
+        <div class="cat-name">${cat.name}</div>
+        <div class="cat-count">${count} items</div>
+      </div>
+    `;
+  });
+  
+  grid.innerHTML = html;
+}
+
+async function loadOffersFromFirebase() {
+  try {
+    const snapshot = await db.collection('offers').orderBy('timestamp', 'desc').get();
+    const offersContainer = document.querySelector('.offers-grid');
+    if (!offersContainer) return;
+    
+    if (snapshot.empty) {
+      document.getElementById('offers').style.display = 'none';
+      return;
+    }
+    
+    document.getElementById('offers').style.display = 'block';
+    let html = '';
+    snapshot.forEach(doc => {
+      const o = doc.data();
+      html += `
+        <div class="offer-card ${o.bgColor}">
+          <span class="offer-badge ${o.bgColor === 'gold-bg' ? 'gold' : o.bgColor === 'red-bg' ? 'red' : 'green'}">${o.badge || '🔥 Deal'}</span>
+          <h3>${o.title} <span class="offer-discount" ${o.bgColor === 'dark-bg' ? 'style="color:var(--green)"' : o.bgColor === 'red-bg' ? 'style="color:#ff6b6b"' : ''}>${o.discount}</span></h3>
+          <p>${o.desc}</p>
+          <div class="offer-emoji">${o.emoji}</div>
+        </div>
+      `;
+    });
+    offersContainer.innerHTML = html;
+  } catch(e) { 
+    console.error('Error loading offers, using fallback:', e); 
+    const offersContainer = document.querySelector('.offers-grid');
+    if(offersContainer) {
+      document.getElementById('offers').style.display = 'block';
+      offersContainer.innerHTML = `
+        <div class="offer-card gold-bg">
+          <span class="offer-badge gold">🔥 Hot Deal</span>
+          <h3>First Order <span class="offer-discount">20% OFF</span></h3>
+          <p>New customers get flat 20% off on their first order. Use code: <strong style="color:var(--gold)">FIRST20</strong></p>
+          <div class="offer-emoji">🎉</div>
+        </div>
+        <div class="offer-card red-bg">
+          <span class="offer-badge red">⏰ Limited</span>
+          <h3>Weekend Special <span class="offer-discount" style="color:#ff6b6b">15% OFF</span></h3>
+          <p>Every Saturday & Sunday — enjoy 15% off on all pizza orders. Don't miss it!</p>
+          <div class="offer-emoji">🍕</div>
+        </div>
+        <div class="offer-card dark-bg">
+          <span class="offer-badge green">🎂 Celebrate</span>
+          <h3>Cake + Sweets <span class="offer-discount" style="color:var(--green)">Combo</span></h3>
+          <p>Order any cake with sweets and get free home delivery anywhere in Nawada.</p>
+          <div class="offer-emoji">🍬</div>
+        </div>
+      `;
+    }
+  }
+}
+loadOffersFromFirebase();
+
+// ========== AUTO SLIDE BANNERS ==========
+setInterval(() => {
+  const grid = document.querySelector('.offers-grid');
+  if(grid) {
+    let card = grid.querySelector('.offer-card');
+    if(card) {
+      let scrollAmount = card.offsetWidth + 15; // card width + gap
+      if (grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 10) {
+        grid.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        grid.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+      }
+    }
+  }
+}, 5000);
+
+// ========== RENDER PRODUCTS ==========
+function renderProducts(items) {
+  const grid = document.getElementById('productsGrid');
+  if (items.length === 0) {
+    grid.innerHTML = '<div style="text-align:center;padding:60px;color:var(--gray);grid-column:1/-1;"><div style="font-size:4rem;margin-bottom:16px;">🔍</div><p>No items found. Try a different search!</p></div>';
+    return;
+  }
+  grid.innerHTML = items.map(p => `
+    <div class="product-card" onclick="openPopup('${p.id}')">
+      <div class="product-img" style="padding:0; overflow:hidden;">
+        ${p.imageUrl ? '<img src="' + p.imageUrl + '" alt="' + p.name + '" style="width:100%;height:100%;object-fit:cover;transition:transform 0.4s;" onmouseover="this.style.transform=\'scale(1.1)\'" onmouseout="this.style.transform=\'scale(1)\'">' : '<div class="product-img-inner">' + (p.emoji || '🍔') + '</div>'}
+        ${p.badge ? `<span class="product-badge ${p.isNew?'new':''}">${p.badge}</span>` : (p.isNew ? `<span class="product-badge new">✨ New</span>` : '')}
+        <span class="product-fav" onclick="toggleFav(event, this)">🤍</span>
+      </div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-price">₹${p.price}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterByCategory(cat) {
+  currentFilter = cat;
+  document.querySelectorAll('.cat-card').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.cat-card').forEach(c => {
+    if (c.getAttribute('onclick').includes(cat)) c.classList.add('active');
+  });
+  const filtered = cat === 'all' ? products : products.filter(p => p.category === cat);
+  renderProducts(filtered);
+}
+
+function filterProducts() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = products.filter(p =>
+    p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)
+  );
+  renderProducts(filtered);
+}
+
+// ========== CART ==========
+function addToCart(e, id) {
+  e.stopPropagation();
+  const p = products.find(x => x.id === id);
+  const existing = cart.find(x => x.id === id);
+  if (existing) existing.qty++;
+  else cart.push({ ...p, qty: 1 });
+  updateCart();
+  const btn = e.target;
+  btn.classList.add('added');
+  btn.textContent = '✓';
+  setTimeout(() => { btn.classList.remove('added'); btn.textContent = '+'; }, 1500);
+  showToast(`🛒 ${p.name} added to cart!`);
+}
+
+function addFromPopup() {
+  if (!currentPopupProduct) return;
+  const existing = cart.find(x => x.id === currentPopupProduct.id);
+  if (existing) existing.qty++;
+  else cart.push({ ...currentPopupProduct, qty: 1 });
+  updateCart();
+  
+  // Close popup directly without triggering history.back() to avoid popstate race condition
+  const popup = document.getElementById('popupOverlay');
+  if (popup) popup.classList.remove('open');
+  
+  // Open cart panel directly and replace the history state from 'product' to 'cart'
+  const overlay = document.getElementById('cartOverlay');
+  const panel = document.getElementById('cartPanel');
+  if (overlay && panel) {
+    overlay.classList.add('open');
+    panel.classList.add('open');
+    history.replaceState({ panel: 'cart' }, '');
+  }
+}
+
+function updateCart() {
+  const count = cart.reduce((a, b) => a + b.qty, 0);
+  document.getElementById('cartCount').textContent = count;
+  renderCartItems();
+}
+
+function renderCartItems() {
+  const container = document.getElementById('cartItems');
+  const footer = document.getElementById('cartFooter');
+  if (cart.length === 0) {
+    container.innerHTML = '<div class="cart-empty"><span class="cart-empty-icon">🛒</span><p>Your cart is empty</p><p style="font-size:0.8rem;color:var(--gray2);margin-top:6px;">Add delicious items from our menu!</p></div>';
+    footer.style.display = 'none';
+    const relatedSection = document.getElementById('cartRelated');
+    if (relatedSection) relatedSection.style.display = 'none';
+    return;
+  }
+  footer.style.display = 'block';
+  container.innerHTML = cart.map(item => `
+    <div class="cart-item">
+      ${item.imageUrl ? '<img src="' + item.imageUrl + '" class="ci-emoji" style="object-fit:cover;">' : '<span class="ci-emoji">' + (item.emoji || '🍔') + '</span>'}
+      <div class="ci-info">
+        <div class="ci-name">${item.name}</div>
+        <div class="ci-price">₹${item.price * item.qty}</div>
+      </div>
+      <div class="ci-qty">
+        <button class="qty-btn" onclick="changeQty('${item.id}', -1)">−</button>
+        <span class="qty-num">${item.qty}</span>
+        <button class="qty-btn" onclick="changeQty('${item.id}', 1)">+</button>
+      </div>
+    </div>
+  `).join('');
+  const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
+  document.getElementById('cartTotal').textContent = `₹${total}`;
+  
+  // Render related products
+  renderRelatedItems();
+}
+
+function renderRelatedItems() {
+  const relatedSection = document.getElementById('cartRelated');
+  const relatedScroll = document.getElementById('cartRelatedScroll');
+  if (!relatedSection || !relatedScroll) return;
+
+  if (cart.length === 0) {
+    relatedSection.style.display = 'none';
+    return;
+  }
+
+  // Filter products that are not currently in the cart
+  const cartIds = new Set(cart.map(item => item.id));
+  const availableItems = products.filter(p => !cartIds.has(p.id));
+
+  if (availableItems.length === 0) {
+    relatedSection.style.display = 'none';
+    return;
+  }
+
+  // Pick up to 5 recommended items
+  const relatedItems = availableItems.slice(0, 6);
+
+  relatedSection.style.display = 'block';
+  relatedScroll.innerHTML = relatedItems.map(p => `
+    <div class="related-card">
+      <div class="related-img">
+        ${p.imageUrl ? `<img src="${p.imageUrl}" alt="${p.name}">` : `<span class="related-emoji">${p.emoji || '🍔'}</span>`}
+      </div>
+      <div class="related-info">
+        <div class="related-name" title="${p.name}">${p.name}</div>
+        <div class="related-price">₹${p.price}</div>
+      </div>
+      <button class="related-add" onclick="addFromRelated(event, '${p.id}')" title="Add to Cart">+</button>
+    </div>
+  `).join('');
+}
+
+function addFromRelated(e, id) {
+  e.stopPropagation();
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  const existing = cart.find(x => x.id === id);
+  if (existing) existing.qty++;
+  else cart.push({ ...p, qty: 1 });
+  updateCart();
+  showToast(`🛒 ${p.name} added to cart!`);
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(x => x.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) cart = cart.filter(x => x.id !== id);
+  updateCart();
+}
+
+function toggleCart() {
+  const overlay = document.getElementById('cartOverlay');
+  const panel = document.getElementById('cartPanel');
+  const isOpen = panel.classList.contains('open');
+  
+  if (!isOpen) {
+    overlay.classList.add('open');
+    panel.classList.add('open');
+    history.pushState({ panel: 'cart' }, '');
+  } else {
+    overlay.classList.remove('open');
+    panel.classList.remove('open');
+    if (history.state && history.state.panel === 'cart') {
+      history.back();
+    }
+  }
+}
+
+async function checkoutWhatsApp() {
+  const name = document.getElementById('customerName').value.trim();
+  const phone = document.getElementById('customerPhone').value.trim();
+  const address = document.getElementById('customerAddress').value.trim();
+  if (!name || !phone || !address) { showToast('⚠️ Please fill in all details!'); return; }
+  if (cart.length === 0) { showToast('⚠️ Your cart is empty!'); return; }
+  
+  // Set placing order UI status
+  const orderBtn = document.querySelector('.cart-footer .btn-whatsapp');
+  const originalBtnText = orderBtn ? orderBtn.innerHTML : '💬 Order via WhatsApp';
+  if (orderBtn) {
+    orderBtn.disabled = true;
+    orderBtn.innerHTML = 'Placing Order...';
+  }
+
+  try {
+    // Generate Order ID via transaction
+    const counterRef = db.collection('counters').doc('orderCounter');
+    const orderId = await db.runTransaction(async (transaction) => {
+      const doc = await transaction.get(counterRef);
+      let newCount = 1;
+      if (doc.exists) {
+        newCount = (doc.data().count || 0) + 1;
+      }
+      transaction.set(counterRef, { count: newCount });
+      return newCount;
+    });
+
+    const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
+    // Include specific Design preview URLs for cakes & other items to prevent design confusion
+    const itemsFormatted = cart.map(i => `- ${i.qty}x ${i.name} (₹${i.price * i.qty}) [Product ID: ${i.productId || 'N/A'}]`).join('\n');
+    
+    // Save order details to Firestore
+    const orderData = {
+      orderId: orderId,
+      items: cart.map(i => ({
+        id: i.id,
+        productId: i.productId || null,
+        name: i.name,
+        price: i.price,
+        qty: i.qty,
+        imageUrl: i.imageUrl || '',
+        emoji: i.emoji || '🍔'
+      })),
+      total: total,
+      customerName: name,
+      customerPhone: phone,
+      customerAddress: address,
+      status: 'Pending',
+      timestamp: new Date().toISOString()
+    };
+    
+    await db.collection('orders').add(orderData);
+    
+    // Form WhatsApp message with Order ID and design links
+    const msg = `Hello Yoursmfood! 🍽️\n\nI want to place an order (Order ID: #${orderId}):\n\n*Items:*\n${itemsFormatted}\n\n*Total: ₹${total}*\n\n*Customer Details:*\nName: ${name}\nPhone: ${phone}\nAddress: ${address}\n\n📍 *Please share your live location here on WhatsApp so we can deliver easily.*\n\nPlease confirm my order. Thank you!`;
+    const url = `https://wa.me/917065893906?text=${encodeURIComponent(msg)}`;
+    
+    // Clear cart
+    cart = [];
+    updateCart();
+    toggleCart();
+    
+    window.open(url, '_blank');
+  } catch (err) {
+    console.error("Order transaction failed: ", err);
+    showToast("⚠️ Order placement failed. Please try again.");
+  } finally {
+    if (orderBtn) {
+      orderBtn.disabled = false;
+      orderBtn.innerHTML = originalBtnText;
+    }
+  }
+}
+
+// ========== POPUP ==========
+function openPopup(id) {
+  const p = products.find(x => x.id === id);
+  currentPopupProduct = p;
+  if(p.imageUrl) { document.getElementById('popupImageContainer').innerHTML = '<img id="popupImg" src="'+p.imageUrl+'" style="width:100%;height:100%;object-fit:cover;">'; } else { document.getElementById('popupImageContainer').innerHTML = '<div class="product-img-inner" style="height:100%;display:flex;align-items:center;justify-content:center;font-size:5rem;">'+(p.emoji||'🍔')+'</div>'; }
+  document.getElementById('popupName').textContent = p.name;
+  document.getElementById('popupDesc').textContent = p.desc;
+  document.getElementById('popupPrice').textContent = `₹${p.price}`;
+  
+  const popup = document.getElementById('popupOverlay');
+  const wasOpen = popup.classList.contains('open');
+  popup.classList.add('open');
+  
+  // Render related products in popup
+  renderPopupRelatedItems(p);
+  
+  // Push history state to intercept Android back button (only if not already open)
+  if (!wasOpen) {
+    history.pushState({ panel: 'product' }, '');
+  }
+}
+
+function renderPopupRelatedItems(currentProduct) {
+  const relatedScroll = document.getElementById('popupRelatedScroll');
+  const relatedSection = document.getElementById('popupRelated');
+  if (!relatedScroll || !relatedSection) return;
+
+  // Filter products excluding current one
+  let sameCategoryItems = products.filter(p => p.category === currentProduct.category && p.id !== currentProduct.id);
+  let fallbackItems = products.filter(p => p.category !== currentProduct.category && p.id !== currentProduct.id);
+
+  // Combine items, priority given to same category
+  let combined = [...sameCategoryItems, ...fallbackItems];
+
+  if (combined.length === 0) {
+    relatedSection.style.display = 'none';
+    return;
+  }
+
+  // Display up to 5 items
+  let displayItems = combined.slice(0, 5);
+  relatedSection.style.display = 'block';
+
+  relatedScroll.innerHTML = displayItems.map(p => `
+    <div class="related-card" style="width: 100px; padding: 5px;">
+      <div class="related-img" style="height: 50px;" onclick="switchPopupProduct('${p.id}')">
+        ${p.imageUrl ? `<img src="${p.imageUrl}" alt="${p.name}" style="cursor:pointer;">` : `<span class="related-emoji" style="cursor:pointer; font-size:1.6rem;">${p.emoji || '🍔'}</span>`}
+      </div>
+      <div class="related-info" style="padding-right: 14px;">
+        <div class="related-name" style="font-size: 0.65rem;" title="${p.name}" onclick="switchPopupProduct('${p.id}')" style="cursor:pointer;">${p.name}</div>
+        <div class="related-price" style="font-size: 0.65rem;">₹${p.price}</div>
+      </div>
+      <button class="related-add" onclick="addFromRelated(event, '${p.id}')" style="width:16px; height:16px; font-size:0.75rem; bottom:5px; right:5px;">+</button>
+    </div>
+  `).join('');
+}
+
+function switchPopupProduct(id) {
+  openPopup(id);
+}
+function closePopup(e) { if (e.target === document.getElementById('popupOverlay')) closePopupDirect(); }
+function closePopupDirect() {
+  const popup = document.getElementById('popupOverlay');
+  if (popup.classList.contains('open')) {
+    popup.classList.remove('open');
+    if (history.state && history.state.panel === 'product') {
+      history.back();
+    }
+  }
+}
+
+// ========== MISC ==========
+function toggleFav(e, el) {
+  e.stopPropagation();
+  el.classList.toggle('active');
+  el.textContent = el.classList.contains('active') ? '❤️' : '🤍';
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+function toggleMobileMenu() {
+  const menu = document.getElementById('mobileMenu');
+  const isOpen = menu.classList.contains('open');
+  if (!isOpen) {
+    menu.classList.add('open');
+    history.pushState({ panel: 'menu' }, '');
+  } else {
+    menu.classList.remove('open');
+    if (history.state && history.state.panel === 'menu') {
+      history.back();
+    }
+  }
+}
+
+// ========== ANDROID BACK BUTTON INTERCEPTOR ==========
+window.addEventListener('popstate', (e) => {
+  // Close Mobile Menu if open
+  const menu = document.getElementById('mobileMenu');
+  if (menu && menu.classList.contains('open')) {
+    menu.classList.remove('open');
+  }
+  
+  // Close Product Details Popup if open
+  const popup = document.getElementById('popupOverlay');
+  if (popup && popup.classList.contains('open')) {
+    popup.classList.remove('open');
+  }
+  
+  // Close Cart Panel if open
+  const cartPanel = document.getElementById('cartPanel');
+  const cartOverlay = document.getElementById('cartOverlay');
+  if (cartPanel && cartPanel.classList.contains('open')) {
+    cartPanel.classList.remove('open');
+    cartOverlay.classList.remove('open');
+  }
+});
+
+// ========== SCROLL ANIMATIONS ==========
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.animate-in').forEach(el => observer.observe(el));
+
+// Header scroll
+window.addEventListener('scroll', () => {
+  document.getElementById('header').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ========== LOADER ==========
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hide');
+    setTimeout(() => document.getElementById('loader').remove(), 600);
+  }, 2000);
+});
+
+// ========== INIT ==========
+filterByCategory('all');
+</script>
+</body>
+</html>
+
+
+
