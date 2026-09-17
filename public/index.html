@@ -13,7 +13,7 @@
   // Chrome and other normal mobile browsers do not receive this class.
   (function () {
     var userAgent = navigator.userAgent || '';
-    var isAndroidFlutterWebView = /Android/i.test(userAgent) && /\bwv\b/i.test(userAgent);
+    var isAndroidFlutterWebView = /Android/i.test(userAgent);
     if (isAndroidFlutterWebView) document.documentElement.classList.add('android-flutter-webview');
   }());
 </script>
