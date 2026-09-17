@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Yoursmfood – Premium Food, Delivered with Love</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -528,12 +531,27 @@
     .footer-inner { grid-template-columns: 1fr 1fr; }
     .offers-grid { grid-template-columns: 1fr 1fr; }
   }
-  @media (max-width: 768px) {
+  @media screen and (max-width: 767px) {
     nav, .header-actions .btn-cart { display: none; }
     .hamburger { display: flex; }
     .categories-grid { gap: 10px; }
-    .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px 4px; width: 100%; box-sizing: border-box; overflow-x: hidden; }
-    .product-card { min-width: 0; }
+    #productsGrid.products-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: 8px;
+      padding: 8px 4px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      overflow-x: clip;
+    }
+    #productsGrid > .product-card {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
     .reviews-grid { grid-template-columns: 1fr; }
     .offers-grid { grid-template-columns: 1fr; }
     .footer-inner { grid-template-columns: 1fr; }
