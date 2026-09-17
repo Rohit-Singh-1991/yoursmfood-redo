@@ -538,8 +538,8 @@
     #productsGrid.products-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       grid-auto-columns: minmax(0, 1fr);
-      gap: 8px;
-      padding: 8px 4px;
+      gap: 14px;
+      padding: 12px 8px;
       width: 100%;
       max-width: 100%;
       min-width: 0;
@@ -551,7 +551,9 @@
       min-width: 0;
       max-width: 100%;
       box-sizing: border-box;
+      padding-bottom: 6px;
     }
+    #productsGrid > .product-card .product-img { height: 128px; }
     .reviews-grid { grid-template-columns: 1fr; }
     .offers-grid { grid-template-columns: 1fr; }
     .footer-inner { grid-template-columns: 1fr; }
