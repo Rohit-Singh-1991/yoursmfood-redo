@@ -8,6 +8,15 @@
 <meta http-equiv="Expires" content="0">
 <title>Yoursmfood – Premium Food, Delivered with Love</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+<script>
+  // Flutter's Android WebView uses Android's WebView user-agent token (wv).
+  // Chrome and other normal mobile browsers do not receive this class.
+  (function () {
+    var userAgent = navigator.userAgent || '';
+    var isAndroidFlutterWebView = /Android/i.test(userAgent) && /\bwv\b/i.test(userAgent);
+    if (isAndroidFlutterWebView) document.documentElement.classList.add('android-flutter-webview');
+  }());
+</script>
 <style>
   :root {
     --gold: #D4AF37;
@@ -600,6 +609,33 @@
     section { padding: 60px 16px; }
     .search-bar-wrap { margin-top: 70px; }
     .header-actions { gap: 6px; }
+  }
+
+  /* Flutter Android WebView only: keep the standard two-column mobile grid,
+     with roomier cards without changing browser layouts. */
+  @media screen and (max-width: 767px) {
+    html.android-flutter-webview #productsGrid.products-grid {
+      gap: 16px 14px;
+      padding: 12px 8px;
+    }
+    html.android-flutter-webview #productsGrid > .product-card {
+      padding-bottom: 10px;
+    }
+    html.android-flutter-webview #productsGrid > .product-card .product-img {
+      padding: 10px !important;
+    }
+    html.android-flutter-webview #productsGrid > .product-card .product-info {
+      padding: 11px 12px 8px;
+    }
+    html.android-flutter-webview #productsGrid > .product-card .product-name {
+      font-size: 0.9rem;
+    }
+    html.android-flutter-webview #productsGrid > .product-card .product-price {
+      font-size: 0.98rem;
+    }
+    html.android-flutter-webview #menu {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+    }
   }
 
   /* ===== RELATED PRODUCTS IN CART ===== */
