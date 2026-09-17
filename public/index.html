@@ -10,12 +10,12 @@
     --gold: #D4AF37;
     --gold-light: #F0D060;
     --gold-dark: #A8860A;
-    --black: #16132F;
-    --black2: #1D1940;
-    --black3: #282253;
-    --black4: #332B65;
-    --brand-blue: #6C62D4;
-    --brand-blue-light: #8178E1;
+    --black: #211C58;
+    --black2: #292469;
+    --black3: #37317B;
+    --black4: #45408D;
+    --brand-blue: #6D65CE;
+    --brand-blue-light: #A9A3EF;
     --white: #FFFFFF;
     --white-soft: #F5F5F0;
     --gray: #888888;
@@ -30,7 +30,7 @@
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
   body {
-    background: linear-gradient(145deg, var(--brand-blue-light) 0%, var(--brand-blue) 58%, #6258C8 100%);
+    background: linear-gradient(145deg, var(--brand-blue-light) 0%, var(--brand-blue) 48%, #564FBA 100%);
     background-attachment: fixed;
     color: var(--white);
     font-family: var(--font-body);
@@ -58,7 +58,7 @@
   /* ===== HEADER ===== */
   header {
     position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
-    background: rgba(10,10,10,0.95); backdrop-filter: blur(12px);
+    background: color-mix(in srgb, var(--black) 92%, transparent); backdrop-filter: blur(12px);
     border-bottom: 1px solid rgba(212,175,55,0.15);
     transition: all 0.3s ease;
   }
@@ -259,7 +259,7 @@
     cursor: pointer; transition: all 0.2s; font-family: var(--font-body);
   }
   .filter-btn:hover, .filter-btn.active { background: var(--gold); color: var(--black); border-color: var(--gold); font-weight: 600; }
-  .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 28px; padding: 8px 4px; }
+  .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 32px; padding: 12px 8px; }
   .product-card {
     background: var(--black3); border: 1px solid rgba(212,175,55,0.08);
     border-radius: 12px; overflow: hidden; transition: all 0.3s; cursor: pointer;
@@ -532,7 +532,7 @@
     nav, .header-actions .btn-cart { display: none; }
     .hamburger { display: flex; }
     .categories-grid { gap: 10px; }
-    .products-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding: 10px 4px; }
     .reviews-grid { grid-template-columns: 1fr; }
     .offers-grid { grid-template-columns: 1fr; }
     .footer-inner { grid-template-columns: 1fr; }
@@ -1509,25 +1509,23 @@ async function checkoutWhatsApp() {
     orderBtn.innerHTML = 'Placing Order...';
   }
 
-  try {
-    // Generate Order ID via transaction
-    const counterRef = db.collection('counters').doc('orderCounter');
-    const orderId = await db.runTransaction(async (transaction) => {
-      const doc = await transaction.get(counterRef);
-      let newCount = 1;
-      if (doc.exists) {
-        newCount = (doc.data().count || 0) + 1;
-      }
-      transaction.set(counterRef, { count: newCount });
-      return newCount;
-    });
+  const orderId = `YM${Date.now().toString().slice(-10)}`;
+  const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
+  const itemsFormatted = cart.map(i => `- ${i.qty}x ${i.name} (₹${i.price * i.qty}) [Product ID: ${i.productId || 'N/A'}]`).join('\n');
+  const msg = `Hello Yoursmfood! 🍽️\n\nI want to place an order (Order ID: #${orderId}):\n\n*Items:*\n${itemsFormatted}\n\n*Total: ₹${total}*\n\n*Customer Details:*\nName: ${name}\nPhone: ${phone}\nAddress: ${address}\n\n📍 *Please share your live location here on WhatsApp so we can deliver easily.*\n\nPlease confirm my order. Thank you!`;
+  const url = `https://wa.me/917065893906?text=${encodeURIComponent(msg)}`;
 
-    const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
-    // Include specific Design preview URLs for cakes & other items to prevent design confusion
-    const itemsFormatted = cart.map(i => `- ${i.qty}x ${i.name} (₹${i.price * i.qty}) [Product ID: ${i.productId || 'N/A'}]`).join('\n');
-    
-    // Save order details to Firestore
-    const orderData = {
+  // Open WhatsApp immediately so a slow or quota-limited database never blocks checkout.
+  const whatsappWindow = window.open(url, '_blank');
+  if (!whatsappWindow) window.location.href = url;
+
+  cart = [];
+  updateCart();
+  toggleCart();
+  showToast('✅ Order ready in WhatsApp. Tap Send to confirm.');
+
+  // Keep the admin order list updated when the existing database is available.
+  const orderData = {
       orderId: orderId,
       items: cart.map(i => ({
         id: i.id,
@@ -1544,28 +1542,14 @@ async function checkoutWhatsApp() {
       customerAddress: address,
       status: 'Pending',
       timestamp: new Date().toISOString()
-    };
-    
-    await db.collection('orders').add(orderData);
-    
-    // Form WhatsApp message with Order ID and design links
-    const msg = `Hello Yoursmfood! 🍽️\n\nI want to place an order (Order ID: #${orderId}):\n\n*Items:*\n${itemsFormatted}\n\n*Total: ₹${total}*\n\n*Customer Details:*\nName: ${name}\nPhone: ${phone}\nAddress: ${address}\n\n📍 *Please share your live location here on WhatsApp so we can deliver easily.*\n\nPlease confirm my order. Thank you!`;
-    const url = `https://wa.me/917065893906?text=${encodeURIComponent(msg)}`;
-    
-    // Clear cart
-    cart = [];
-    updateCart();
-    toggleCart();
-    
-    window.open(url, '_blank');
-  } catch (err) {
-    console.error("Order transaction failed: ", err);
-    showToast("⚠️ Order placement failed. Please try again.");
-  } finally {
-    if (orderBtn) {
-      orderBtn.disabled = false;
-      orderBtn.innerHTML = originalBtnText;
-    }
+  };
+  db.collection('orders').add(orderData).catch(err => {
+    console.warn('Order opened in WhatsApp, but the admin copy could not be saved:', err);
+  });
+
+  if (orderBtn) {
+    orderBtn.disabled = false;
+    orderBtn.innerHTML = originalBtnText;
   }
 }
 
