@@ -4,3 +4,5 @@
 - [x] Verify 360px, 375px, 390px, and 412px mobile layouts.
 - [x] Confirm tablet and desktop remain unchanged.
 - [x] Force the Android WebView to load the current mobile card layout instead of its stale cached copy.
+- [x] Confirm the native Android project is a WebView wrapper with no separate product grid.
+- [x] Publish a fresh Android-facing storefront URL using the verified shared mobile layout.
