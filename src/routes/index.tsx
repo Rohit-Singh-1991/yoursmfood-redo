@@ -1,10 +1,11 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 // This project only hosts the existing static site in public/.
-// "/" serves public/index.html verbatim.
+// Keep the version query in sync with mobile layout releases so Android
+// WebViews do not reuse a stale cached copy of the storefront.
 export const Route = createFileRoute("/")({
   beforeLoad: () => {
-    throw redirect({ href: "/index.html" });
+    throw redirect({ href: "/index.html?v=mobile-grid-2col-20260917" });
   },
   component: () => null,
 });
