@@ -3,3 +3,4 @@
 - [x] Apply the approved mobile-only product card sizing and image containment.
 - [x] Verify 360px, 375px, 390px, and 412px mobile layouts.
 - [x] Confirm tablet and desktop remain unchanged.
+- [x] Force the Android WebView to load the current mobile card layout instead of its stale cached copy.
