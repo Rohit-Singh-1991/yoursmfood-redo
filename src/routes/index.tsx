@@ -5,7 +5,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 // WebViews do not reuse a stale cached copy of the storefront.
 export const Route = createFileRoute("/")({
   beforeLoad: () => {
-    throw redirect({ href: "/index.html?v=mobile-footer-smaller-20260917f" });
+    throw redirect({ href: "/index.html?v=mobile-square-cards-20260917g" });
   },
   component: () => null,
 });
