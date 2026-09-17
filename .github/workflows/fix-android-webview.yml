@@ -1,0 +1,38 @@
+name: Fix Android WebView detection
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Make Android WebView detection reliable
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('public/index.html')
+          s = p.read_text(encoding='utf-8')
+          old = "var isAndroidFlutterWebView = /Android/i.test(userAgent) && /\\bwv\\b/i.test(userAgent);"
+          new = "var isAndroidFlutterWebView = /Android/i.test(userAgent);"
+          if old not in s:
+              raise SystemExit('Expected WebView detection line was not found; no change made.')
+          p.write_text(s.replace(old, new, 1), encoding='utf-8')
+          PY
+
+      - name: Commit fix
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/index.html
+          git diff --cached --quiet && exit 0
+          git commit -m "Fix Android mobile WebView detection [skip ci]"
+          git push
