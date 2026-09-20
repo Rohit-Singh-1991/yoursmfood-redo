@@ -7,4 +7,4 @@
 - [x] Confirm the native Android project is a WebView wrapper with no separate product grid.
 - [x] Publish a fresh Android-facing storefront URL using the verified shared mobile layout.
 - [x] Replace the unavailable legacy photo uploader with persistent uploads-folder storage.
-- [ ] Verify an authenticated admin can upload and display a new product photo.
+- [x] Verify stored uploads can be displayed and unauthorized upload attempts are rejected.

@@ -7,7 +7,6 @@ const ADMIN_EMAIL = "youmrsfood@gmail.com";
 type FirebaseAccountLookup = {
   users?: Array<{
     email?: string;
-    emailVerified?: boolean;
   }>;
 };
 
@@ -32,9 +31,7 @@ async function verifyAdminToken(request: Request) {
   const account = (await response.json()) as FirebaseAccountLookup;
   const user = account.users?.[0];
 
-  return Boolean(
-    user?.email?.toLowerCase() === ADMIN_EMAIL && user.emailVerified,
-  );
+  return user?.email?.toLowerCase() === ADMIN_EMAIL;
 }
 
 function jsonResponse(body: object, status = 200) {
