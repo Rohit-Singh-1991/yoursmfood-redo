@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const ADMIN_EMAIL = "youmrsfood@gmail.com";
 
 type FirebaseTokenInfo = {
   aud?: string;
@@ -28,7 +29,7 @@ async function verifyAdminToken(request: Request) {
 
   return Boolean(
     tokenInfo.aud === "your-sm-food" &&
-      tokenInfo.email &&
+      tokenInfo.email?.toLowerCase() === ADMIN_EMAIL &&
       tokenInfo.email_verified === "true" &&
       expiresAt * 1000 > Date.now(),
   );
