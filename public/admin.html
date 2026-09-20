@@ -11,6 +11,48 @@
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+  <!-- Compatibility bridge: routes the legacy upload.php request to Firebase Storage. -->
+  <script>
+    (() => {
+      const nativeFetch = window.fetch.bind(window);
+      window.fetch = async (resource, options = {}) => {
+        const url = typeof resource === 'string' ? resource : resource?.url;
+        if (!url || !/(^|\/)upload\.php(?:\?|$)/i.test(url)) {
+          return nativeFetch(resource, options);
+        }
+
+        try {
+          if (!window.firebase?.apps?.length || !firebase.storage) {
+            throw new Error('Firebase Storage did not initialize. Reload the admin page.');
+          }
+          const user = firebase.auth().currentUser;
+          if (!user) throw new Error('Please log in again before uploading.');
+          const formData = options.body;
+          const file = formData instanceof FormData ? formData.get('image') : null;
+          if (!(file instanceof File)) throw new Error('No image file was selected.');
+          if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+            throw new Error('Choose a JPG, PNG, or WebP image.');
+          }
+          if (file.size > 5 * 1024 * 1024) throw new Error('Image must be 5 MB or smaller.');
+
+          const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+          const storageRef = firebase.storage().ref()
+            .child(`product-images/${Date.now()}-${safeName}`);
+          await storageRef.put(file, { contentType: file.type });
+          const downloadURL = await storageRef.getDownloadURL();
+          return new Response(JSON.stringify({ success: true, url: downloadURL }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+          });
+        } catch (error) {
+          return new Response(JSON.stringify({ success: false, error: error.message || 'Image upload failed.' }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+          });
+        }
+      };
+    })();
+  </script>
 </head>
 <body>
 
