@@ -4,11 +4,11 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const ADMIN_EMAIL = "youmrsfood@gmail.com";
 
-type FirebaseTokenInfo = {
-  aud?: string;
-  email?: string;
-  email_verified?: string;
-  exp?: string;
+type FirebaseAccountLookup = {
+  users?: Array<{
+    email?: string;
+    emailVerified?: boolean;
+  }>;
 };
 
 async function verifyAdminToken(request: Request) {
@@ -20,18 +20,20 @@ async function verifyAdminToken(request: Request) {
   if (!token) return false;
 
   const response = await fetch(
-    `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(token)}`,
+    "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=AIzaSyDdRms3eG0vo90zaKjugB1BrgGJuf1vrfg",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ idToken: token }),
+    },
   );
   if (!response.ok) return false;
 
-  const tokenInfo = (await response.json()) as FirebaseTokenInfo;
-  const expiresAt = Number(tokenInfo.exp ?? 0);
+  const account = (await response.json()) as FirebaseAccountLookup;
+  const user = account.users?.[0];
 
   return Boolean(
-    tokenInfo.aud === "your-sm-food" &&
-      tokenInfo.email?.toLowerCase() === ADMIN_EMAIL &&
-      tokenInfo.email_verified === "true" &&
-      expiresAt * 1000 > Date.now(),
+    user?.email?.toLowerCase() === ADMIN_EMAIL && user.emailVerified,
   );
 }
 
