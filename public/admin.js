@@ -175,7 +175,7 @@ document.getElementById('productForm').addEventListener('submit', async (e) => {
   let finalImageUrl = document.getElementById('existingImageUrl').value;
 
   try {
-    // If a new image is selected, upload it via Hostinger PHP script
+    // If a new image is selected, upload it to the persistent uploads folder.
     if (fileInput.files.length > 0) {
       saveBtn.textContent = 'Uploading: 50%...';
       const file = fileInput.files[0];
@@ -193,7 +193,7 @@ document.getElementById('productForm').addEventListener('submit', async (e) => {
           throw new Error(result.error || 'Upload failed');
         }
       } catch (err) {
-        alert("Image upload failed: " + err.message + "\nMake sure upload.php is on your server.");
+        alert("Image upload failed: " + err.message);
         saveBtn.disabled = false;
         saveBtn.textContent = 'Save Product';
         return;
